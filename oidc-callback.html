@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula sign-in</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; color: #222; background: #f6f3ec; }
+  @media (prefers-color-scheme: dark) { body { color: #eee; background: #1d1b18; } }
+</style>
+</head>
+<body>
+<p id="msg">Signing you in to the table…</p>
+<script>
+  // The identity provider sends the sign-in window back here; the code goes to the Foundry page
+  // that opened it (same origin only), and the window closes.
+  const q = new URLSearchParams(location.search);
+  const data = { type: 'tabula:oidc', code: q.get('code'), state: q.get('state'), error: q.get('error_description') || q.get('error') };
+  try { window.opener && window.opener.postMessage(data, location.origin); } catch (e) {}
+  try { const bc = new BroadcastChannel('tabula:oidc'); bc.postMessage(data); bc.close(); } catch (e) {}
+  document.getElementById('msg').textContent = data.code ? 'Signed in: you can close this window.' : 'The sign-in did not finish: ' + (data.error || 'no code') + '. You can close this window.';
+  setTimeout(() => window.close(), 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "ruleset": "mothership1e",
+ "label": "Mothership 1e",
+ "tabula": {
+  "model": "mothership",
+  "foundry": "mosh",
+  "roll20": "Mothership"
+ },
+ "slots": [
+  {
+   "id": "currencies.credits",
+   "label": "Credits",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "credits",
+    "foundry": "system.credits.value",
+    "roll20": "@credits"
+   }
+  },
+  {
+   "id": "tracks.stress",
+   "label": "Stress",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 20,
+   "control": "player",
+   "at": {
+    "aotm": "stress",
+    "foundry": "system.other.stress.value",
+    "roll20": "@stress"
+   }
+  },
+  {
+   "id": "tracks.health",
+   "label": "Health",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "health",
+    "foundry": "system.health.value",
+    "roll20": "@currenthealth"
+   }
+  },
+  {
+   "id": "tracks.wounds",
+   "label": "Wounds",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "wounds",
+    "foundry": "system.hits.value"
+   }
+  },
+  {
+   "id": "experience",
+   "label": "Experience",
+   "kind": "counter",
+   "group": "Experience",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.xp.value",
+    "roll20": "@xp"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {}
+  }
+ ]
+}

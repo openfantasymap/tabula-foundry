@@ -1,0 +1,262 @@
+{
+  "TABULA": {
+    "TabTitle": "Tavolo",
+    "Tab": {
+      "SignIn": "Accedi",
+      "LinkParty": "Collega un party",
+      "Party": "Party",
+      "RetryNow": "Riprova ora",
+      "Outbox": "In attesa di invio",
+      "Start": "Per cominciare",
+      "Step1": "Accedi con il tuo account AOTM (il pulsante con la chiave).",
+      "Step2": "Collega questo mondo a un party: uno creato in AOTM, o uno nuovo.",
+      "Step3": "Collega l'attore di ogni giocatore al suo posto (Collega attori).",
+      "NoSlotTable": "Questo sistema di gioco non ha ancora una tabella degli slot: tiri, chat, handout e calendario funzionano; le schede non cambiano dal tavolo.",
+      "NoSeats": "Nessuno siede ancora a questo tavolo: i giocatori entrano da AOTM con l'invito che dai loro.",
+      "LinkActors": "Collega attori",
+      "HeldByFoundry": "scheda in Foundry",
+      "HeldByAotm": "scheda in AOTM",
+      "Calendar": "Calendario",
+      "AdvanceTime": "Fai passare il tempo",
+      "AskRoll": "Chiedi un tiro",
+      "Holdings": "Possedimenti",
+      "NoReport": "Ancora nessun resoconto.",
+      "Pending": "In sospeso",
+      "Accept": "Accetta",
+      "Refuse": "Rifiuta",
+      "RollWaiting": "{name}: in attesa dei tiri",
+      "NothingPending": "Niente in attesa.",
+      "Handouts": "Handout",
+      "NoHandouts": "Ancora nessun handout.",
+      "History": "Cronologia",
+      "NoHistory": "A questo tavolo non è ancora successo nulla.",
+      "Switches": "Cosa passa:",
+      "On": "sì",
+      "Off": "no",
+      "ChangeSwitches": "Cambia",
+      "SendHandout": "Invia un handout"
+    },
+    "Status": {
+      "off": "Non connesso",
+      "unlinked": "Non collegato a un party",
+      "unlinkedHint": "Il GM collega questo mondo a un party Tabula da questa scheda.",
+      "signed-out": "Accesso non effettuato",
+      "signed-outHint": "Accedi con il tuo account AOTM per collegare questo mondo al suo tavolo.",
+      "connecting": "Connessione…",
+      "online": "Connesso",
+      "offline": "Non in linea, riprovo…",
+      "offlineHint": "Il server del tavolo non risponde. Nuovo tentativo tra {s} s; le modifiche fatte nel frattempo sono conservate e inviate al ritorno.",
+      "refused": "Il server ha rifiutato",
+      "not-master": "Non sei il master di questo party",
+      "not-masterHint": "{name}",
+      "NotMasterDetail": "Accesso come {user}, che non è il master di {party}. Accedi come master, o collega un altro party.",
+      "no-gm": "Nessun GM connesso",
+      "no-gmHint": "Le novità del tavolo arrivano in questo mondo quando c'è un GM. I tuoi tiri sono conservati e inviati allora.",
+      "other-gm": "Un altro GM è connesso per il tavolo",
+      "other-gmHint": "{name} parla con il tavolo per questo mondo.",
+      "LostRoom": "la connessione con il tavolo si è interrotta",
+      "TokenRefused": "Il server non ha accettato l'accesso: accedi di nuovo."
+    },
+    "State": {
+      "seen": "visto",
+      "applied": "applicato",
+      "refused": "rifiutato",
+      "disputed": "contestato"
+    },
+    "Settings": {
+      "server": {
+        "Name": "Server del tavolo",
+        "Hint": "Il server Lilienstern che conserva il registro del party (Tabula)."
+      },
+      "actorsOut": {
+        "Name": "Attori verso il tavolo",
+        "Hint": "Le modifiche agli attori collegati in Foundry (punti ferita, condizioni, esperienza, denaro, oggetti) sono inviate al tavolo."
+      },
+      "actorsIn": {
+        "Name": "Tavolo verso gli attori",
+        "Hint": "Le modifiche del tavolo ai personaggi collegati sono applicate ai loro attori."
+      },
+      "rolls": {
+        "Name": "Tiri",
+        "Hint": "I tiri degli attori collegati vanno al tavolo; i tiri e le richieste di tiro del tavolo compaiono in chat."
+      },
+      "handouts": {
+        "Name": "Handout",
+        "Hint": "Le voci di diario mostrate ai giocatori vanno al tavolo; gli handout del tavolo diventano voci di diario."
+      },
+      "chat": {
+        "Name": "Chat del GM",
+        "Hint": "I messaggi in chat del GM vanno al tavolo, e i messaggi del tavolo compaiono in chat."
+      },
+      "issuer": {
+        "Name": "Servizio di accesso",
+        "Hint": "Il fornitore di identità di AOTM (OpenID Connect)."
+      },
+      "clientId": {
+        "Name": "Applicazione di accesso",
+        "Hint": "L'id dell'applicazione presso il servizio di accesso. Quello predefinito è di AOTM."
+      }
+    },
+    "SignIn": {
+      "Title": "Accedi al tavolo",
+      "SignedInAs": "Accesso come {user}.",
+      "Expired": "L'accesso di {user} è scaduto.",
+      "NotSignedIn": "Accesso non effettuato.",
+      "Intro": "Accede solo il GM, con l'account AOTM che è master del party. Tre modi:",
+      "CodeTitle": "Accedi con un codice",
+      "CodeHint": "approvi un codice breve su qualsiasi dispositivo; funziona per ogni indirizzo di Foundry.",
+      "WindowTitle": "Finestra di accesso",
+      "WindowHint": "funziona quando l'applicazione di accesso elenca {url} tra gli indirizzi di ritorno.",
+      "PasteTitle": "Incolla un token",
+      "PasteHint": "un token copiato dal sito di AOTM.",
+      "PasteHelp": "Incolla il token di accesso (comincia con eyJ). Resta solo in questo browser.",
+      "Use": "Usalo",
+      "SignOut": "Esci",
+      "CodeStep1": "1. Apri questa pagina, su questo o su un altro dispositivo:",
+      "CodeStep2": "2. Accedi con il tuo account AOTM e inserisci questo codice:",
+      "Waiting": "In attesa della tua approvazione…",
+      "Done": "Accesso come {user}.",
+      "Failed": "Accesso non riuscito: {why}.",
+      "DeviceOff": "L'accesso con un codice richiede che l'applicazione di AOTM lo consenta (vedi il README del modulo); fino ad allora, incolla un token.",
+      "Insecure": "Questa pagina non è servita in https: usa un codice o incolla un token."
+    },
+    "Link": {
+      "Title": "Collega questo mondo a un party",
+      "Intro": "Un party è il tavolo: i posti, il calendario e il registro. Collega questo mondo al party di cui sei master.",
+      "Server": "Server del tavolo",
+      "Known": "Party già collegati",
+      "ById": "Id del party",
+      "ByIdHint": "AOTM mostra l'id del party nella pagina del party, sotto il suo tavolo.",
+      "NewTitle": "Oppure comincia qui un nuovo party.",
+      "NewHint": "Gioca con {model}; i giocatori entrano con gli inviti.",
+      "NewName": "Nome",
+      "Link": "Collega",
+      "Create": "Crea",
+      "Unlink": "Scollega",
+      "SignInFirst": "Prima accedi.",
+      "Created": "Party {name} creato ({id}).",
+      "Failed": "Collegamento non riuscito: {why}"
+    },
+    "Actors": {
+      "Title": "Collega gli attori ai posti",
+      "Intro": "Scegli l'attore di Foundry di ogni posto, e dove è conservata la sua scheda.",
+      "Seat": "Posto",
+      "Actor": "Attore",
+      "Holder": "La scheda è conservata in",
+      "SeatOf": "{seat} · {user}",
+      "NotLinked": "— non collegato —",
+      "HolderFoundry": "Foundry",
+      "HolderAotm": "AOTM",
+      "HolderHint": "Foundry: le modifiche del tavolo sono applicate all'attore e Foundry ne risponde. AOTM: l'attore rispecchia la scheda di AOTM; le modifiche di un giocatore a ciò che decide il GM attendono il GM.",
+      "NoSeats": "Nessuno siede ancora a questo tavolo. Crea un invito per ogni giocatore.",
+      "NeedOnline": "Prima connettiti al tavolo.",
+      "Saved": "{n} attori collegati.",
+      "Invite": "Crea un invito",
+      "InviteIntro": "Dai questo invito monouso a un giocatore: prende il suo posto con esso da AOTM.",
+      "InviteHint": "È mostrato solo ora, e funziona una volta.",
+      "InviteFailed": "Nessun invito: {why}"
+    },
+    "Ask": {
+      "Title": "Chiedi un tiro",
+      "Intro": "I giocatori tirano in Foundry o sui loro telefoni; i risultati tornano qui.",
+      "What": "Tiro",
+      "Other": "Altro (scrivilo sotto)",
+      "Label": "Nome",
+      "LabelHint": "facoltativo: come si chiama il tiro",
+      "Dc": "Difficoltà (CD)",
+      "Who": "Chi tira",
+      "Text": "Nota",
+      "Send": "Chiedi",
+      "NeedWhat": "Scegli un tiro o dagli un nome."
+    },
+    "Time": {
+      "Title": "Fai passare il tempo",
+      "Now": "Ora: {now}",
+      "HowMuch": "Quanto",
+      "Phase": "Fase",
+      "PhaseAsUnits": "come dice il tempo trascorso",
+      "Why": "Cosa è successo",
+      "Advance": "Avanti"
+    },
+    "Dialog": {
+      "Cancel": "Annulla",
+      "Close": "Chiudi",
+      "Save": "Salva",
+      "Copy": "Copia"
+    },
+    "Card": {
+      "RollAsked": "{who} chiede un tiro",
+      "Waiting": "in attesa",
+      "Roll": "Tira",
+      "RollAs": "Tira come {name}",
+      "RolledAt": "{who} ha tirato al tavolo",
+      "SaysAtTable": "{who}, al tavolo",
+      "Table": "Il tavolo",
+      "Tick": "turno {n}",
+      "ARoll": "Un tiro"
+    },
+    "Handout": {
+      "Untitled": "Handout",
+      "Arrived": "È arrivato un handout",
+      "CannotOpen": "Questo handout è sigillato per altri dispositivi: questo browser non può aprirlo.",
+      "NoJournal": "Non c'è ancora una voce di diario da inviare.",
+      "SendTitle": "Invia un handout al tavolo",
+      "SendIntro": "Scegli una voce di diario. A tutti è pubblica; spuntando dei posti la sigilli solo per loro (e il GM).",
+      "Which": "Voce di diario",
+      "ToWhom": "A chi",
+      "Everyone": "tutto il tavolo (pubblico)",
+      "SealHint": "Un handout sigillato si apre solo sui dispositivi dei suoi giocatori (le app di AOTM), e in Foundry solo per i giocatori di quei posti. Anche mostrare una voce di diario ai giocatori dalla sua finestra la invia.",
+      "Send": "Invia"
+    },
+    "Entry": {
+      "ChangedInFoundry": "modificato in Foundry",
+      "MovedInFoundry": "spostato in Foundry",
+      "ChangedByPlayer": "modificato in Foundry da {user}",
+      "AcceptedFromPlayer": "chiesto in Foundry da {user}, accettato"
+    },
+    "Notify": {
+      "KeptRefused": "Tabula: una modifica conservata mentre non eri in linea è stata rifiutata: {why}",
+      "MirrorRefused": "Tabula: {name} non ha potuto ricevere una modifica dal tavolo (vedi la console).",
+      "Proposal": "Tabula: {who} chiede qualcosa (scheda Tavolo).",
+      "HeldForGM": "La tua modifica è stata inviata al GM: si applica quando la accetta.",
+      "CannotSeal": "questo browser non può sigillare gli handout (servono https e le chiavi del tavolo)",
+      "HandoutSent": "Tabula: \"{title}\" inviato al tavolo.",
+      "HandoutNotSent": "Tabula: l'handout non è stato inviato: {why}",
+      "Failed": "Tabula: {why}",
+      "GMOnly": "Solo il GM usa /tabula."
+    },
+    "Msg": {
+      "TheGM": "il GM",
+      "TheTable": "il tavolo",
+      "TheParty": "il party",
+      "AnApp": "un'app",
+      "Everyone": "tutti",
+      "CondOn": "{name}: sì",
+      "CondOff": "{name}: no",
+      "Asks": "chiede: {what}",
+      "Transfer": "{what}: {from} → {to}",
+      "RollOf": "Tiro di {name}",
+      "Dc": "CD {n}",
+      "Difficulty": "difficoltà {n}",
+      "Handout": "Handout: {name}",
+      "HandoutSealed": "Handout sigillato: {name} → {to}",
+      "Revealed": "Un handout è stato rivelato",
+      "Accepted": "Accettato {what}",
+      "AcceptedOf": "Accettata la richiesta di {name}: {what}",
+      "Refused": "Rifiutato",
+      "RefusedOf": "Rifiutata la richiesta di {name}",
+      "Withdrew": "Ha ritirato una richiesta",
+      "AtTable": "Al tavolo: {names}",
+      "NobodyYet": "ancora nessuno",
+      "SheetUpdated": "Scheda aggiornata",
+      "TimePasses": "Il tempo passa: {what}",
+      "HoldingReport": "{name}: turno {tick}",
+      "HoldingAttached": "Nuovo possedimento: {name}",
+      "Declare": "Tempo libero: {what}",
+      "DeclareAsk": "Chiede tempo libero: {what}",
+      "Resolved": "Tempo libero risolto: {what}",
+      "SessionStart": "Comincia la sessione {n}",
+      "SessionEnd": "Finisce la sessione {n}"
+    }
+  }
+}

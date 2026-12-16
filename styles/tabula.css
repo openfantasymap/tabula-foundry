@@ -1,0 +1,100 @@
+/* Tabula for Foundry VTT: the Table tab, its dialogs and its chat cards, in Foundry's own look
+   (its fonts, colours and buttons), for Foundry 12 and 13, light and dark. */
+
+.tabula-tab {
+  --tabula-ok: #2e7d32;
+  --tabula-wait: #b26a00;
+  --tabula-bad: #b3261e;
+  --tabula-line: rgba(127, 127, 127, 0.35);
+  --tabula-soft: rgba(127, 127, 127, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  height: 100%;
+}
+.tabula-sidebar { overflow: hidden; }
+.tabula-sidebar.tab.active { display: flex; flex-direction: column; }
+
+.tabula-head h2 { margin: 0 0 0.25rem; border: none; font-size: 1.2em; }
+.tabula-status { display: flex; align-items: center; gap: 0.4rem; font-weight: bold; }
+.tabula-dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--tabula-wait); flex: none; }
+.tabula-status-online .tabula-dot { background: var(--tabula-ok); }
+.tabula-status-offline .tabula-dot,
+.tabula-status-refused .tabula-dot,
+.tabula-status-not-master .tabula-dot,
+.tabula-status-no-gm .tabula-dot { background: var(--tabula-bad); }
+.tabula-status-offline .tabula-dot { animation: tabula-pulse 1.2s ease-in-out infinite; }
+@keyframes tabula-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .tabula-status-offline .tabula-dot { animation: none; } }
+
+.tabula-hint { margin: 0.15rem 0; font-size: 0.85em; opacity: 0.8; }
+.tabula-sub { font-size: 0.85em; opacity: 0.75; font-weight: normal; }
+.tabula-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+.tabula-actions button { flex: 1 1 auto; width: auto; min-width: 7rem; line-height: 1.8; }
+
+.tabula-section { border-top: 1px solid var(--tabula-line); padding-top: 0.4rem; }
+.tabula-section h3 { margin: 0 0 0.3rem; border: none; font-size: 1.05em; display: flex; align-items: center; gap: 0.35rem; }
+.tabula-count { background: var(--tabula-wait); color: #fff; border-radius: 1em; padding: 0 0.5em; font-size: 0.8em; }
+
+.tabula-start ol { margin: 0; padding-left: 1.3rem; }
+.tabula-start li { margin: 0.2rem 0; }
+.tabula-start li.done { opacity: 0.55; text-decoration: line-through; }
+
+.tabula-seats, .tabula-list, .tabula-timeline, .tabula-pills { list-style: none; margin: 0; padding: 0; }
+.tabula-seat { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; }
+.tabula-seat img { width: 32px; height: 32px; border: none; border-radius: 4px; object-fit: cover; flex: none; }
+.tabula-seat > i { width: 32px; text-align: center; opacity: 0.6; }
+.tabula-seat div { display: flex; flex-direction: column; min-width: 0; }
+.tabula-seat.mine strong::after { content: " ★"; color: var(--tabula-wait); }
+
+.tabula-when { margin: 0.1rem 0; font-size: 1.05em; }
+.tabula-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.25rem 0; }
+.tabula-pills li { background: var(--tabula-soft); border-radius: 3px; padding: 0 0.35rem; font-size: 0.9em; }
+
+.tabula-list > li { padding: 0.2rem 0; border-bottom: 1px dotted var(--tabula-line); }
+.tabula-list > li:last-child { border-bottom: none; }
+.tabula-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.tabula-pending > span:first-of-type { flex: 1 1 10rem; }
+.tabula-buttons { display: flex; gap: 0.25rem; }
+.tabula-buttons button { width: auto; line-height: 1.6; padding: 0 0.4rem; }
+
+.tabula-timeline li { display: flex; gap: 0.45rem; padding: 0.2rem 0; border-bottom: 1px dotted var(--tabula-line); }
+.tabula-timeline li > i { width: 1.1rem; text-align: center; opacity: 0.7; padding-top: 0.15rem; flex: none; }
+.tabula-detail { font-size: 0.85em; font-style: italic; opacity: 0.8; }
+.tabula-state { font-size: 0.8em; color: var(--tabula-ok); }
+
+.tabula-foot { border-top: 1px solid var(--tabula-line); padding-top: 0.3rem; }
+.tabula-switch { display: inline-block; margin: 0 0.2rem; }
+.tabula-switch.off { text-decoration: line-through; opacity: 0.6; }
+.tabula-tab a[data-tabula] { cursor: pointer; text-decoration: underline; }
+
+/* Dialogs */
+.tabula-dialog { display: flex; flex-direction: column; gap: 0.4rem; }
+.tabula-dialog textarea { width: 100%; font-family: monospace; }
+.tabula-dialog .tabula-big { font-size: 1.3em; text-align: center; margin: 0.3rem 0; }
+.tabula-dialog .tabula-usercode { font-family: monospace; letter-spacing: 0.15em; font-weight: bold; font-size: 1.8em; }
+.tabula-dialog .tabula-usercode input { font-size: 0.6em; width: 100%; text-align: center; letter-spacing: 0; }
+.tabula-dialog .tabula-state { font-weight: bold; color: inherit; font-size: 1em; }
+.tabula-ways { margin: 0; padding-left: 1.2rem; }
+.tabula-links { width: 100%; border-collapse: collapse; }
+.tabula-links th, .tabula-links td { text-align: left; padding: 0.25rem; vertical-align: middle; }
+.tabula-links select { width: 100%; }
+.tabula-check-row { display: flex; align-items: center; gap: 0.3rem; }
+.tabula-notice { padding: 0.4rem; background: var(--tabula-soft, rgba(127,127,127,0.12)); border-left: 3px solid #b26a00; }
+.tabula-dialog fieldset { border: 1px solid rgba(127, 127, 127, 0.35); padding: 0.3rem 0.5rem; }
+
+/* Chat cards */
+.tabula-card { display: flex; flex-direction: column; gap: 0.2rem; }
+.tabula-card p { margin: 0.1rem 0; }
+.tabula-card-head { font-weight: bold; border-bottom: 1px solid rgba(127, 127, 127, 0.35); padding-bottom: 0.15rem; }
+.tabula-card .tabula-check { font-size: 1.05em; }
+.tabula-card .tabula-total strong { font-size: 1.6em; }
+.tabula-card .tabula-outcome { text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
+.tabula-card .tabula-dice { font-family: monospace; font-size: 0.85em; opacity: 0.8; }
+.tabula-card .tabula-text { font-style: italic; }
+.tabula-card .tabula-dc { opacity: 0.75; }
+.tabula-card .tabula-answers { list-style: none; margin: 0.2rem 0; padding: 0; }
+.tabula-card .tabula-answers li { display: flex; justify-content: space-between; gap: 0.4rem; border-bottom: 1px dotted rgba(127, 127, 127, 0.35); }
+.tabula-card button.tabula-roll { margin-top: 0.3rem; }

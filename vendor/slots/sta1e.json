@@ -1,0 +1,219 @@
+{
+ "ruleset": "sta1e",
+ "label": "Star Trek Adventures 1e",
+ "tabula": {
+  "model": "sta",
+  "foundry": "sta",
+  "roll20": "Star Trek Adventures"
+ },
+ "slots": [
+  {
+   "id": "tracks.stress",
+   "label": "Stress",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.stress.value",
+    "roll20": "@stress",
+    "aotm": "system.stress.value"
+   }
+  },
+  {
+   "id": "tracks.determination",
+   "label": "Determination",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.determination.value",
+    "roll20": "@determination",
+    "aotm": "system.determination.value"
+   }
+  },
+  {
+   "id": "tracks.reputation",
+   "label": "Reputation",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.reputation",
+    "roll20": "@reputation",
+    "aotm": "system.reputation"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {}
+  },
+  {
+   "id": "roll.control",
+   "label": "CTRL",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.control.value",
+    "roll20": "@control",
+    "foundry": "system.attributes.control.value"
+   }
+  },
+  {
+   "id": "roll.fitness",
+   "label": "FIT",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.fitness.value",
+    "roll20": "@fitness",
+    "foundry": "system.attributes.fitness.value"
+   }
+  },
+  {
+   "id": "roll.presence",
+   "label": "PRES",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.presence.value",
+    "roll20": "@presence",
+    "foundry": "system.attributes.presence.value"
+   }
+  },
+  {
+   "id": "roll.daring",
+   "label": "DAR",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.daring.value",
+    "roll20": "@daring",
+    "foundry": "system.attributes.daring.value"
+   }
+  },
+  {
+   "id": "roll.insight",
+   "label": "INS",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.insight.value",
+    "roll20": "@insight",
+    "foundry": "system.attributes.insight.value"
+   }
+  },
+  {
+   "id": "roll.reason",
+   "label": "REAS",
+   "kind": "rollable",
+   "group": "Attributes",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.attributes.reason.value",
+    "roll20": "@reason",
+    "foundry": "system.attributes.reason.value"
+   }
+  },
+  {
+   "id": "roll.command",
+   "label": "COMM",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.command.value",
+    "roll20": "@command",
+    "foundry": "system.disciplines.command.value"
+   }
+  },
+  {
+   "id": "roll.security",
+   "label": "SEC",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.security.value",
+    "roll20": "@security",
+    "foundry": "system.disciplines.security.value"
+   }
+  },
+  {
+   "id": "roll.science",
+   "label": "SCI",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.science.value",
+    "roll20": "@science",
+    "foundry": "system.disciplines.science.value"
+   }
+  },
+  {
+   "id": "roll.conn",
+   "label": "CONN",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.conn.value",
+    "roll20": "@conn",
+    "foundry": "system.disciplines.conn.value"
+   }
+  },
+  {
+   "id": "roll.engineering",
+   "label": "ENG",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.engineering.value",
+    "roll20": "@engineering",
+    "foundry": "system.disciplines.engineering.value"
+   }
+  },
+  {
+   "id": "roll.medicine",
+   "label": "MED",
+   "kind": "rollable",
+   "group": "Disciplines",
+   "dice": "2d20<=",
+   "at": {
+    "aotm": "system.disciplines.medicine.value",
+    "roll20": "@medicine",
+    "foundry": "system.disciplines.medicine.value"
+   }
+  }
+ ],
+ "roll": {
+  "mode": "separate",
+  "criteria": "lower",
+  "notable": [
+   "critical",
+   "failure"
+  ],
+  "critical": {
+   "value": 1,
+   "mode": "count"
+  },
+  "failure": {
+   "value": 20,
+   "mode": "count"
+  }
+ },
+ "checked": "2026-12-16"
+}

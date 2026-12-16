@@ -1,0 +1,47 @@
+{
+  "id": "tabula",
+  "title": "Tabula for Foundry VTT",
+  "description": "Makes a Foundry world a client of Tabula, the shared table protocol: the GM links the world to a party on a Lilienstern server, and Foundry players and players on AOTM's phone sheets share one table and one log — changes to characters, rolls and roll requests, handouts (sealed for one player), the calendar and holdings.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "FantasyMaps [OpenHistoryMap team]",
+      "url": "https://www.fantasymaps.org",
+      "discord": "sirmmo#0100"
+    }
+  ],
+  "compatibility": {
+    "minimum": "12",
+    "verified": "13"
+  },
+  "esmodules": [
+    "scripts/module.js"
+  ],
+  "styles": [
+    "styles/tabula.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "languages/en.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "languages/it.json"
+    }
+  ],
+  "socket": true,
+  "url": "https://github.com/openfantasymap/tabula-foundry",
+  "manifest": "https://github.com/openfantasymap/tabula-foundry/releases/latest/download/module.json",
+  "download": "https://github.com/openfantasymap/tabula-foundry/releases/latest/download/module.zip",
+  "bugs": "https://github.com/openfantasymap/tabula-foundry/issues",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "license": "LICENSE",
+  "relationships": {
+    "systems": [],
+    "requires": []
+  }
+}

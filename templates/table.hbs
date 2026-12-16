@@ -1,0 +1,131 @@
+{{#if v12}}<section id="{{cssId}}" class="{{cssClass}}" data-tab="tabula">{{/if}}
+<div class="tabula-tab">
+  <header class="tabula-head">
+    <h2><i class="fa-solid fa-people-group"></i> {{localize "TABULA.TabTitle"}}</h2>
+    <div class="tabula-status tabula-status-{{status.code}}" role="status">
+      <span class="tabula-dot"></span>
+      <span class="tabula-status-label">{{status.label}}</span>
+    </div>
+    {{#if status.hint}}<p class="tabula-hint">{{status.hint}}</p>{{/if}}
+    {{#if status.detail}}{{#unless status.hint}}<p class="tabula-hint">{{status.detail}}</p>{{/unless}}{{/if}}
+    {{#if outbox}}<p class="tabula-hint"><i class="fa-solid fa-inbox"></i> {{localize "TABULA.Tab.Outbox"}}: {{outbox}}</p>{{/if}}
+    {{#if isGM}}
+      <div class="tabula-actions">
+        {{#if (eq status.code "offline")}}<button type="button" data-tabula="retry"><i class="fa-solid fa-rotate"></i> {{localize "TABULA.Tab.RetryNow"}}</button>{{/if}}
+        <button type="button" data-tabula="sign-in" title="{{signedInAs}}"><i class="fa-solid fa-key"></i> {{#if signedInAs}}{{signedInAs}}{{else}}{{localize "TABULA.Tab.SignIn"}}{{/if}}</button>
+        <button type="button" data-tabula="link-party"><i class="fa-solid fa-link"></i> {{#if linked}}{{localize "TABULA.Tab.Party"}}{{else}}{{localize "TABULA.Tab.LinkParty"}}{{/if}}</button>
+      </div>
+    {{/if}}
+  </header>
+
+  {{#if steps}}
+  <section class="tabula-section tabula-start">
+    <h3>{{localize "TABULA.Tab.Start"}}</h3>
+    <ol>
+      <li class="{{#unless steps.signIn}}done{{/unless}}">{{localize "TABULA.Tab.Step1"}}</li>
+      <li class="{{#unless steps.link}}done{{/unless}}">{{localize "TABULA.Tab.Step2"}}</li>
+      <li>{{localize "TABULA.Tab.Step3"}}</li>
+    </ol>
+  </section>
+  {{/if}}
+
+  {{#if linked}}
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-chair"></i> {{party.name}} <span class="tabula-sub">{{party.model}}</span></h3>
+    {{#if noSystem}}<p class="tabula-hint">{{localize "TABULA.Tab.NoSlotTable"}}</p>{{/if}}
+    <ul class="tabula-seats">
+      {{#each seats}}
+      <li class="tabula-seat{{#if mine}} mine{{/if}}">
+        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-user"></i>{{/if}}
+        <div>
+          <strong>{{#if actorName}}<a data-tabula="open-actor" data-id="{{actorId}}">{{actorName}}</a>{{else}}{{name}}{{/if}}</strong>
+          <span class="tabula-sub">{{user}} · {{seat}}{{#if holderLabel}} · {{holderLabel}}{{/if}}</span>
+        </div>
+      </li>
+      {{else}}
+      <li class="tabula-hint">{{localize "TABULA.Tab.NoSeats"}}</li>
+      {{/each}}
+    </ul>
+    {{#if isGM}}{{#if online}}<div class="tabula-actions"><button type="button" data-tabula="link-actors"><i class="fa-solid fa-user-plus"></i> {{localize "TABULA.Tab.LinkActors"}}</button></div>{{/if}}{{/if}}
+  </section>
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-calendar-day"></i> {{localize "TABULA.Tab.Calendar"}}</h3>
+    <p class="tabula-when">{{#if calendar}}{{calendar.text}}{{else}}—{{/if}}</p>
+    {{#if tracks.length}}<ul class="tabula-pills">{{#each tracks}}<li>{{k}} <strong>{{n}}</strong></li>{{/each}}</ul>{{/if}}
+    {{#if clocks.length}}<ul class="tabula-pills">{{#each clocks}}<li>{{label}} <strong>{{ticks}}/{{size}}</strong></li>{{/each}}</ul>{{/if}}
+    {{#if isGM}}{{#if online}}<div class="tabula-actions">
+      <button type="button" data-tabula="advance-time"><i class="fa-solid fa-hourglass-half"></i> {{localize "TABULA.Tab.AdvanceTime"}}</button>
+      <button type="button" data-tabula="ask-roll"><i class="fa-solid fa-dice-d20"></i> {{localize "TABULA.Tab.AskRoll"}}</button>
+    </div>{{/if}}{{/if}}
+  </section>
+
+  {{#if holdings.length}}
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-chess-rook"></i> {{localize "TABULA.Tab.Holdings"}}</h3>
+    <ul class="tabula-list">
+      {{#each holdings}}
+      <li><strong>{{name}}</strong> <span class="tabula-sub">{{type}}{{#if tick}} · {{localize "TABULA.Card.Tick" n=tick}}{{/if}}</span>
+        {{#if stores.length}}<ul class="tabula-pills">{{#each stores}}<li>{{k}} <strong>{{n}}</strong></li>{{/each}}</ul>{{else}}<p class="tabula-hint">{{localize "TABULA.Tab.NoReport"}}</p>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-bell"></i> {{localize "TABULA.Tab.Pending"}} {{#if pendingCount}}<span class="tabula-count">{{pendingCount}}</span>{{/if}}</h3>
+    <ul class="tabula-list">
+      {{#each proposals}}
+      <li class="tabula-pending"><i class="{{icon}}"></i> <span><strong>{{who}}</strong>: {{text}}{{#if detail}} <em>“{{detail}}”</em>{{/if}}</span>
+        <span class="tabula-buttons"><button type="button" data-tabula="accept" data-id="{{id}}" title="{{localize 'TABULA.Tab.Accept'}}"><i class="fa-solid fa-check"></i> {{localize "TABULA.Tab.Accept"}}</button><button type="button" data-tabula="refuse" data-id="{{id}}" title="{{localize 'TABULA.Tab.Refuse'}}"><i class="fa-solid fa-xmark"></i> {{localize "TABULA.Tab.Refuse"}}</button></span></li>
+      {{/each}}
+      {{#each requests}}
+      <li class="tabula-pending"><i class="fa-solid fa-hand"></i> <span><strong>{{userName}}</strong>: {{text}}</span>
+        <span class="tabula-buttons"><button type="button" data-tabula="accept-request" data-id="{{id}}"><i class="fa-solid fa-check"></i> {{localize "TABULA.Tab.Accept"}}</button><button type="button" data-tabula="refuse-request" data-id="{{id}}"><i class="fa-solid fa-xmark"></i> {{localize "TABULA.Tab.Refuse"}}</button></span></li>
+      {{/each}}
+      {{#each rolls}}
+      <li><i class="fa-solid fa-dice-d20"></i> {{localize "TABULA.Tab.RollWaiting" name=label}}{{#if dc}} · {{localize "TABULA.Msg.Dc" n=dc}}{{/if}}</li>
+      {{/each}}
+      {{#unless pendingCount}}<li class="tabula-hint">{{localize "TABULA.Tab.NothingPending"}}</li>{{/unless}}
+    </ul>
+  </section>
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-scroll"></i> {{localize "TABULA.Tab.Handouts"}}</h3>
+    <ul class="tabula-list">
+      {{#each handouts}}
+      <li><a data-tabula="open-handout" data-id="{{id}}"><i class="fa-solid fa-{{#if sealed}}envelope{{else}}scroll{{/if}}"></i> {{name}}</a></li>
+      {{else}}
+      <li class="tabula-hint">{{localize "TABULA.Tab.NoHandouts"}}</li>
+      {{/each}}
+    </ul>
+    {{#if isGM}}{{#if online}}<div class="tabula-actions"><button type="button" data-tabula="send-handout"><i class="fa-solid fa-paper-plane"></i> {{localize "TABULA.Tab.SendHandout"}}</button></div>{{/if}}{{/if}}
+  </section>
+
+  <section class="tabula-section tabula-history">
+    <h3><i class="fa-solid fa-clock-rotate-left"></i> {{localize "TABULA.Tab.History"}}</h3>
+    <ol class="tabula-timeline">
+      {{#each history}}
+      <li><i class="{{icon}}"></i>
+        <div><span class="tabula-sub">{{who}}</span> {{text}}{{#if to}} <span class="tabula-sub">→ {{to}}</span>{{/if}}
+          {{#if detail}}<div class="tabula-detail">{{detail}}</div>{{/if}}
+          {{#if state}}<div class="tabula-state">{{state}}</div>{{/if}}
+        </div>
+      </li>
+      {{else}}
+      <li class="tabula-hint">{{localize "TABULA.Tab.NoHistory"}}</li>
+      {{/each}}
+    </ol>
+  </section>
+  {{/if}}
+
+  {{#if isGM}}
+  <footer class="tabula-foot">
+    <p class="tabula-hint">{{localize "TABULA.Tab.Switches"}}
+      {{#each switches}}<span class="tabula-switch {{#if on}}on{{else}}off{{/if}}" title="{{label}}">{{label}}: {{#if on}}{{localize "TABULA.Tab.On"}}{{else}}{{localize "TABULA.Tab.Off"}}{{/if}}</span>{{/each}}
+      <a data-tabula="settings">{{localize "TABULA.Tab.ChangeSwitches"}}</a></p>
+  </footer>
+  {{/if}}
+</div>
+{{#if v12}}</section>{{/if}}

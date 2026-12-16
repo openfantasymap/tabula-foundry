@@ -1,0 +1,1089 @@
+{
+ "ruleset": "pf1e",
+ "label": "Pathfinder 1e",
+ "tabula": {
+  "foundry": "pf1",
+  "roll20": "Pathfinder by Roll20"
+ },
+ "slots": [
+  {
+   "id": "tracks.hp",
+   "label": "Hit Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": -99,
+   "control": "player",
+   "at": {
+    "foundry": "system.attributes.hp.value",
+    "roll20": "@hp",
+    "aotm": "system.attributes.hp.value"
+   },
+   "maxAt": {
+    "foundry": "system.attributes.hp.max",
+    "roll20": "@hp.max",
+    "aotm": "system.attributes.hp.max"
+   }
+  },
+  {
+   "id": "tracks.hp-temp",
+   "label": "Temporary Hit Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attributes.hp.temp",
+    "roll20": "@hp_temp",
+    "aotm": "system.attributes.hp.temp"
+   }
+  },
+  {
+   "id": "tracks.nonlethal",
+   "label": "Nonlethal Damage",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attributes.hp.nonlethal",
+    "roll20": "@nonlethaldmg",
+    "aotm": "system.attributes.hp.nonlethal"
+   }
+  },
+  {
+   "id": "currencies.pp",
+   "label": "Platinum Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.pp",
+    "roll20": "@money_pp",
+    "aotm": "system.currency.pp"
+   }
+  },
+  {
+   "id": "currencies.gp",
+   "label": "Gold Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.gp",
+    "roll20": "@money_gp",
+    "aotm": "system.currency.gp"
+   }
+  },
+  {
+   "id": "currencies.sp",
+   "label": "Silver Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.sp",
+    "roll20": "@money_sp",
+    "aotm": "system.currency.sp"
+   }
+  },
+  {
+   "id": "currencies.cp",
+   "label": "Copper Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.cp",
+    "roll20": "@money_cp",
+    "aotm": "system.currency.cp"
+   }
+  },
+  {
+   "id": "experience",
+   "label": "Experience Points",
+   "kind": "counter",
+   "group": "Experience",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.details.xp.value",
+    "roll20": "@xp",
+    "aotm": "system.details.xp.value"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {
+    "foundry": {
+     "array": "items",
+     "type": "loot",
+     "name": "name",
+     "qty": "system.quantity"
+    },
+    "roll20": {
+     "section": "gear",
+     "name": "name",
+     "qty": "quantity"
+    },
+    "aotm": {
+     "array": "items",
+     "type": "loot",
+     "name": "name",
+     "qty": "system.quantity"
+    }
+   }
+  },
+  {
+   "id": "values.level",
+   "label": "Level",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.details.level.value",
+    "roll20": "@level",
+    "aotm": "system.details.level.value"
+   }
+  },
+  {
+   "id": "values.ac",
+   "label": "Armor Class",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.attributes.ac.normal.total",
+    "roll20": "@ac",
+    "aotm": "system.attributes.ac.normal.total"
+   }
+  },
+  {
+   "id": "conditions.bleed",
+   "label": "Bleed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.bleed",
+    "roll20": "@condition_bleed",
+    "aotm": "system.conditions.bleed"
+   }
+  },
+  {
+   "id": "conditions.blinded",
+   "label": "Blinded",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.blind",
+    "roll20": "@condition_blinded",
+    "aotm": "system.conditions.blind"
+   }
+  },
+  {
+   "id": "conditions.confused",
+   "label": "Confused",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.confused",
+    "roll20": "@condition_confused",
+    "aotm": "system.conditions.confused"
+   }
+  },
+  {
+   "id": "conditions.cowering",
+   "label": "Cowering",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.cowering",
+    "roll20": "@condition_cowering",
+    "aotm": "system.conditions.cowering"
+   }
+  },
+  {
+   "id": "conditions.dazed",
+   "label": "Dazed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dazed",
+    "roll20": "@condition_dazed",
+    "aotm": "system.conditions.dazed"
+   }
+  },
+  {
+   "id": "conditions.dazzled",
+   "label": "Dazzled",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dazzled",
+    "roll20": "@condition_dazzled",
+    "aotm": "system.conditions.dazzled"
+   }
+  },
+  {
+   "id": "conditions.deafened",
+   "label": "Deafened",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.deaf",
+    "roll20": "@condition_deafened",
+    "aotm": "system.conditions.deaf"
+   }
+  },
+  {
+   "id": "conditions.entangled",
+   "label": "Entangled",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.entangled",
+    "roll20": "@condition_entangled",
+    "aotm": "system.conditions.entangled"
+   }
+  },
+  {
+   "id": "conditions.exhausted",
+   "label": "Exhausted",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.exhausted",
+    "roll20": "@condition_exhausted",
+    "aotm": "system.conditions.exhausted"
+   }
+  },
+  {
+   "id": "conditions.fascinated",
+   "label": "Fascinated",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.fascinated",
+    "roll20": "@condition_fascinated",
+    "aotm": "system.conditions.fascinated"
+   }
+  },
+  {
+   "id": "conditions.fatigued",
+   "label": "Fatigued",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.fatigued",
+    "roll20": "@condition_fatigued",
+    "aotm": "system.conditions.fatigued"
+   }
+  },
+  {
+   "id": "conditions.frightened",
+   "label": "Frightened",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.frightened",
+    "roll20": "@condition_frightened",
+    "aotm": "system.conditions.frightened"
+   }
+  },
+  {
+   "id": "conditions.grappled",
+   "label": "Grappled",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.grappled",
+    "roll20": "@condition_grappled",
+    "aotm": "system.conditions.grappled"
+   }
+  },
+  {
+   "id": "conditions.helpless",
+   "label": "Helpless",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.helpless",
+    "roll20": "@condition_helpless",
+    "aotm": "system.conditions.helpless"
+   }
+  },
+  {
+   "id": "conditions.nauseated",
+   "label": "Nauseated",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.nauseated",
+    "roll20": "@condition_nauseated",
+    "aotm": "system.conditions.nauseated"
+   }
+  },
+  {
+   "id": "conditions.panicked",
+   "label": "Panicked",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.panicked",
+    "roll20": "@condition_panicked",
+    "aotm": "system.conditions.panicked"
+   }
+  },
+  {
+   "id": "conditions.paralyzed",
+   "label": "Paralyzed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.paralyzed",
+    "roll20": "@condition_paralyzed",
+    "aotm": "system.conditions.paralyzed"
+   }
+  },
+  {
+   "id": "conditions.pinned",
+   "label": "Pinned",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.pinned",
+    "roll20": "@condition_pinned",
+    "aotm": "system.conditions.pinned"
+   }
+  },
+  {
+   "id": "conditions.prone",
+   "label": "Prone",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.prone",
+    "roll20": "@condition_prone",
+    "aotm": "system.conditions.prone"
+   }
+  },
+  {
+   "id": "conditions.shaken",
+   "label": "Shaken",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.shaken",
+    "roll20": "@condition_shaken",
+    "aotm": "system.conditions.shaken"
+   }
+  },
+  {
+   "id": "conditions.sickened",
+   "label": "Sickened",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.sickened",
+    "roll20": "@condition_sickened",
+    "aotm": "system.conditions.sickened"
+   }
+  },
+  {
+   "id": "conditions.staggered",
+   "label": "Staggered",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.staggered",
+    "roll20": "@condition_staggered",
+    "aotm": "system.conditions.staggered"
+   }
+  },
+  {
+   "id": "conditions.stunned",
+   "label": "Stunned",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.stunned",
+    "roll20": "@condition_stunned",
+    "aotm": "system.conditions.stunned"
+   }
+  },
+  {
+   "id": "conditions.unconscious",
+   "label": "Unconscious",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.unconscious",
+    "roll20": "@condition_unconscious",
+    "aotm": "system.conditions.unconscious"
+   }
+  },
+  {
+   "id": "conditions.dying",
+   "label": "Dying",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dying",
+    "roll20": "@condition_dying",
+    "aotm": "system.conditions.dying"
+   }
+  },
+  {
+   "id": "conditions.stable",
+   "label": "Stable",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.stable",
+    "roll20": "@condition_stable",
+    "aotm": "system.conditions.stable"
+   }
+  },
+  {
+   "id": "roll.str",
+   "label": "Strength",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.str.mod",
+    "roll20": "@strength_mod",
+    "aotm": "system.abilities.str.mod"
+   }
+  },
+  {
+   "id": "roll.dex",
+   "label": "Dexterity",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.dex.mod",
+    "roll20": "@dexterity_mod",
+    "aotm": "system.abilities.dex.mod"
+   }
+  },
+  {
+   "id": "roll.con",
+   "label": "Constitution",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.con.mod",
+    "roll20": "@constitution_mod",
+    "aotm": "system.abilities.con.mod"
+   }
+  },
+  {
+   "id": "roll.int",
+   "label": "Intelligence",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.int.mod",
+    "roll20": "@intelligence_mod",
+    "aotm": "system.abilities.int.mod"
+   }
+  },
+  {
+   "id": "roll.wis",
+   "label": "Wisdom",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.wis.mod",
+    "roll20": "@wisdom_mod",
+    "aotm": "system.abilities.wis.mod"
+   }
+  },
+  {
+   "id": "roll.cha",
+   "label": "Charisma",
+   "kind": "rollable",
+   "group": "Abilities",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.abilities.cha.mod",
+    "roll20": "@charisma_mod",
+    "aotm": "system.abilities.cha.mod"
+   }
+  },
+  {
+   "id": "roll.fortitude",
+   "label": "Fortitude",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.attributes.savingThrows.fort.total",
+    "roll20": "@fortitude",
+    "aotm": "system.attributes.savingThrows.fort.total"
+   }
+  },
+  {
+   "id": "roll.reflex",
+   "label": "Reflex",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.attributes.savingThrows.ref.total",
+    "roll20": "@reflex",
+    "aotm": "system.attributes.savingThrows.ref.total"
+   }
+  },
+  {
+   "id": "roll.will",
+   "label": "Will",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.attributes.savingThrows.will.total",
+    "roll20": "@will",
+    "aotm": "system.attributes.savingThrows.will.total"
+   }
+  },
+  {
+   "id": "roll.initiative",
+   "label": "Initiative",
+   "kind": "rollable",
+   "group": "Combat",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.attributes.init.total",
+    "roll20": "@initiative",
+    "aotm": "system.attributes.init.total"
+   }
+  },
+  {
+   "id": "roll.cmb",
+   "label": "Combat Maneuver Bonus",
+   "kind": "rollable",
+   "group": "Combat",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.attributes.cmb.total",
+    "roll20": "@cmb_mod",
+    "aotm": "system.attributes.cmb.total"
+   }
+  },
+  {
+   "id": "roll.acrobatics",
+   "label": "Acrobatics",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.acr.mod",
+    "roll20": "@acrobatics",
+    "aotm": "system.skills.acr.mod"
+   }
+  },
+  {
+   "id": "roll.appraise",
+   "label": "Appraise",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.apr.mod",
+    "roll20": "@appraise",
+    "aotm": "system.skills.apr.mod"
+   }
+  },
+  {
+   "id": "roll.bluff",
+   "label": "Bluff",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.blf.mod",
+    "roll20": "@bluff",
+    "aotm": "system.skills.blf.mod"
+   }
+  },
+  {
+   "id": "roll.climb",
+   "label": "Climb",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.clm.mod",
+    "roll20": "@climb",
+    "aotm": "system.skills.clm.mod"
+   }
+  },
+  {
+   "id": "roll.craft",
+   "label": "Craft",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.crf.mod",
+    "roll20": "@craft",
+    "aotm": "system.skills.crf.mod"
+   }
+  },
+  {
+   "id": "roll.diplomacy",
+   "label": "Diplomacy",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.dip.mod",
+    "roll20": "@diplomacy",
+    "aotm": "system.skills.dip.mod"
+   }
+  },
+  {
+   "id": "roll.disable-device",
+   "label": "Disable Device",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.dev.mod",
+    "roll20": "@disable_device",
+    "aotm": "system.skills.dev.mod"
+   }
+  },
+  {
+   "id": "roll.disguise",
+   "label": "Disguise",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.dis.mod",
+    "roll20": "@disguise",
+    "aotm": "system.skills.dis.mod"
+   }
+  },
+  {
+   "id": "roll.escape-artist",
+   "label": "Escape Artist",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.esc.mod",
+    "roll20": "@escape_artist",
+    "aotm": "system.skills.esc.mod"
+   }
+  },
+  {
+   "id": "roll.fly",
+   "label": "Fly",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.fly.mod",
+    "roll20": "@fly",
+    "aotm": "system.skills.fly.mod"
+   }
+  },
+  {
+   "id": "roll.handle-animal",
+   "label": "Handle Animal",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.han.mod",
+    "roll20": "@handle_animal",
+    "aotm": "system.skills.han.mod"
+   }
+  },
+  {
+   "id": "roll.heal",
+   "label": "Heal",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.hea.mod",
+    "roll20": "@heal",
+    "aotm": "system.skills.hea.mod"
+   }
+  },
+  {
+   "id": "roll.intimidate",
+   "label": "Intimidate",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.int.mod",
+    "roll20": "@intimidate",
+    "aotm": "system.skills.int.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-arcana",
+   "label": "Knowledge (arcana)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kar.mod",
+    "roll20": "@knowledge_arcana",
+    "aotm": "system.skills.kar.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-dungeoneering",
+   "label": "Knowledge (dungeoneering)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kdu.mod",
+    "roll20": "@knowledge_dungeoneering",
+    "aotm": "system.skills.kdu.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-engineering",
+   "label": "Knowledge (engineering)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.ken.mod",
+    "roll20": "@knowledge_engineering",
+    "aotm": "system.skills.ken.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-geography",
+   "label": "Knowledge (geography)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kge.mod",
+    "roll20": "@knowledge_geography",
+    "aotm": "system.skills.kge.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-history",
+   "label": "Knowledge (history)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.khi.mod",
+    "roll20": "@knowledge_history",
+    "aotm": "system.skills.khi.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-local",
+   "label": "Knowledge (local)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.klo.mod",
+    "roll20": "@knowledge_local",
+    "aotm": "system.skills.klo.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-nature",
+   "label": "Knowledge (nature)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kna.mod",
+    "roll20": "@knowledge_nature",
+    "aotm": "system.skills.kna.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-nobility",
+   "label": "Knowledge (nobility)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kno.mod",
+    "roll20": "@knowledge_nobility",
+    "aotm": "system.skills.kno.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-planes",
+   "label": "Knowledge (planes)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kpl.mod",
+    "roll20": "@knowledge_planes",
+    "aotm": "system.skills.kpl.mod"
+   }
+  },
+  {
+   "id": "roll.knowledge-religion",
+   "label": "Knowledge (religion)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.kre.mod",
+    "roll20": "@knowledge_religion",
+    "aotm": "system.skills.kre.mod"
+   }
+  },
+  {
+   "id": "roll.linguistics",
+   "label": "Linguistics",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.lin.mod",
+    "roll20": "@linguistics",
+    "aotm": "system.skills.lin.mod"
+   }
+  },
+  {
+   "id": "roll.perception",
+   "label": "Perception",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.per.mod",
+    "roll20": "@perception",
+    "aotm": "system.skills.per.mod"
+   }
+  },
+  {
+   "id": "roll.perform",
+   "label": "Perform",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.prf.mod",
+    "roll20": "@perform",
+    "aotm": "system.skills.prf.mod"
+   }
+  },
+  {
+   "id": "roll.profession",
+   "label": "Profession",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.pro.mod",
+    "roll20": "@profession",
+    "aotm": "system.skills.pro.mod"
+   }
+  },
+  {
+   "id": "roll.ride",
+   "label": "Ride",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.rid.mod",
+    "roll20": "@ride",
+    "aotm": "system.skills.rid.mod"
+   }
+  },
+  {
+   "id": "roll.sense-motive",
+   "label": "Sense Motive",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.sen.mod",
+    "roll20": "@sense_motive",
+    "aotm": "system.skills.sen.mod"
+   }
+  },
+  {
+   "id": "roll.sleight-of-hand",
+   "label": "Sleight of Hand",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.slt.mod",
+    "roll20": "@sleight_of_hand",
+    "aotm": "system.skills.slt.mod"
+   }
+  },
+  {
+   "id": "roll.spellcraft",
+   "label": "Spellcraft",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.spl.mod",
+    "roll20": "@spellcraft",
+    "aotm": "system.skills.spl.mod"
+   }
+  },
+  {
+   "id": "roll.stealth",
+   "label": "Stealth",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.ste.mod",
+    "roll20": "@stealth",
+    "aotm": "system.skills.ste.mod"
+   }
+  },
+  {
+   "id": "roll.survival",
+   "label": "Survival",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.sur.mod",
+    "roll20": "@survival",
+    "aotm": "system.skills.sur.mod"
+   }
+  },
+  {
+   "id": "roll.swim",
+   "label": "Swim",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.swm.mod",
+    "roll20": "@swim",
+    "aotm": "system.skills.swm.mod"
+   }
+  },
+  {
+   "id": "roll.use-magic-device",
+   "label": "Use Magic Device",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.umd.mod",
+    "roll20": "@use_magic_device",
+    "aotm": "system.skills.umd.mod"
+   }
+  }
+ ],
+ "aliases": {
+  "roll20": {
+   "items.class.name": "@class",
+   "items.race.name": "@race",
+   "system.details.alignment": "@alignment",
+   "system.details.deity": "@deity",
+   "system.details.gender": "@gender",
+   "system.details.age": "@age",
+   "system.traits.size": "@size",
+   "system.attributes.speed.land.base": "@speed",
+   "system.attributes.bab.total": "@bab",
+   "system.attributes.cmd.total": "@cmd_mod",
+   "system.attributes.ac.touch.total": "@ac_touch",
+   "system.attributes.ac.flatFooted.total": "@ac_flatfooted",
+   "system.abilities.str.value": "@strength",
+   "system.abilities.dex.value": "@dexterity",
+   "system.abilities.con.value": "@constitution",
+   "system.abilities.int.value": "@intelligence",
+   "system.abilities.wis.value": "@wisdom",
+   "system.abilities.cha.value": "@charisma",
+   "items.feat": {
+    "repeating": "feats",
+    "fields": {
+     "name": "name"
+    }
+   },
+   "items.attack": {
+    "repeating": "attacks",
+    "fields": {
+     "name": "atkname"
+    }
+   },
+   "items.equipment": {
+    "repeating": "acitems",
+    "fields": {
+     "name": "name"
+    }
+   },
+   "items.loot": {
+    "repeating": "gear",
+    "fields": {
+     "name": "name",
+     "system.quantity": "quantity"
+    }
+   }
+  },
+  "aotm": {
+   "items.class.name": "system.details.class",
+   "items.race.name": "system.details.race"
+  }
+ },
+ "derive": "pf1e",
+ "roll": {
+  "mode": "d20",
+  "degrees": "simple"
+ }
+}

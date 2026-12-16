@@ -1,0 +1,764 @@
+{
+ "ruleset": "pf2e",
+ "label": "Pathfinder 2e",
+ "tabula": {
+  "foundry": "pf2e",
+  "roll20": "Pathfinder Second Edition by Roll20"
+ },
+ "slots": [
+  {
+   "id": "tracks.hp",
+   "label": "Hit Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attributes.hp.value",
+    "roll20": "@hit_points",
+    "aotm": "system.attributes.hp.value"
+   },
+   "maxAt": {
+    "foundry": "system.attributes.hp.max",
+    "roll20": "@hit_points.max",
+    "aotm": "system.attributes.hp.max"
+   }
+  },
+  {
+   "id": "tracks.hp-temp",
+   "label": "Temporary Hit Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attributes.hp.temp",
+    "roll20": "@hit_points_temporary",
+    "aotm": "system.attributes.hp.temp"
+   }
+  },
+  {
+   "id": "tracks.hero-points",
+   "label": "Hero Points",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 3,
+   "control": "master",
+   "at": {
+    "foundry": "system.resources.heroPoints.value",
+    "roll20": "@hero_points",
+    "aotm": "system.resources.heroPoints.value"
+   }
+  },
+  {
+   "id": "tracks.focus-points",
+   "label": "Focus Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.resources.focus.value",
+    "roll20": "@focus_points",
+    "aotm": "system.resources.focus.value"
+   },
+   "maxAt": {
+    "foundry": "system.resources.focus.max",
+    "roll20": "@focus_points.max",
+    "aotm": "system.resources.focus.max"
+   }
+  },
+  {
+   "id": "currencies.pp",
+   "label": "Platinum Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.pp",
+    "roll20": "@pp",
+    "aotm": "system.currency.pp"
+   }
+  },
+  {
+   "id": "currencies.gp",
+   "label": "Gold Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.gp",
+    "roll20": "@gp",
+    "aotm": "system.currency.gp"
+   }
+  },
+  {
+   "id": "currencies.sp",
+   "label": "Silver Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.sp",
+    "roll20": "@sp",
+    "aotm": "system.currency.sp"
+   }
+  },
+  {
+   "id": "currencies.cp",
+   "label": "Copper Pieces",
+   "kind": "counter",
+   "group": "Money",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.currency.cp",
+    "roll20": "@cp",
+    "aotm": "system.currency.cp"
+   }
+  },
+  {
+   "id": "experience",
+   "label": "Experience Points",
+   "kind": "counter",
+   "group": "Experience",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "foundry": "system.details.xp.value",
+    "roll20": "@xp",
+    "aotm": "system.details.xp.value"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {
+    "foundry": {
+     "array": "items",
+     "type": "equipment",
+     "name": "name",
+     "qty": "system.quantity"
+    },
+    "roll20": {
+     "section": "items-other",
+     "name": "other_item",
+     "qty": "other_quantity"
+    },
+    "aotm": {
+     "array": "items",
+     "type": "equipment",
+     "name": "name",
+     "qty": "system.quantity"
+    }
+   }
+  },
+  {
+   "id": "values.level",
+   "label": "Level",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.details.level.value",
+    "roll20": "@level",
+    "aotm": "system.details.level.value"
+   }
+  },
+  {
+   "id": "values.ac",
+   "label": "Armor Class",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.attributes.ac.value",
+    "roll20": "@armor_class",
+    "aotm": "system.attributes.ac.value"
+   }
+  },
+  {
+   "id": "tracks.dying",
+   "label": "Dying",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dying.value",
+    "roll20": "@hit_points_dying",
+    "aotm": "system.conditions.dying.value"
+   }
+  },
+  {
+   "id": "tracks.wounded",
+   "label": "Wounded",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 3,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.wounded.value",
+    "roll20": "@hit_points_wounded",
+    "aotm": "system.conditions.wounded.value"
+   }
+  },
+  {
+   "id": "tracks.doomed",
+   "label": "Doomed",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 3,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.doomed.value",
+    "aotm": "system.conditions.doomed.value"
+   }
+  },
+  {
+   "id": "tracks.frightened",
+   "label": "Frightened",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.frightened.value",
+    "aotm": "system.conditions.frightened.value"
+   }
+  },
+  {
+   "id": "tracks.sickened",
+   "label": "Sickened",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.sickened.value",
+    "aotm": "system.conditions.sickened.value"
+   }
+  },
+  {
+   "id": "tracks.clumsy",
+   "label": "Clumsy",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.clumsy.value",
+    "aotm": "system.conditions.clumsy.value"
+   }
+  },
+  {
+   "id": "tracks.drained",
+   "label": "Drained",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.drained.value",
+    "aotm": "system.conditions.drained.value"
+   }
+  },
+  {
+   "id": "tracks.enfeebled",
+   "label": "Enfeebled",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.enfeebled.value",
+    "aotm": "system.conditions.enfeebled.value"
+   }
+  },
+  {
+   "id": "tracks.stupefied",
+   "label": "Stupefied",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.stupefied.value",
+    "aotm": "system.conditions.stupefied.value"
+   }
+  },
+  {
+   "id": "tracks.slowed",
+   "label": "Slowed",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 3,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.slowed.value",
+    "aotm": "system.conditions.slowed.value"
+   }
+  },
+  {
+   "id": "tracks.stunned",
+   "label": "Stunned",
+   "kind": "track",
+   "group": "Conditions",
+   "min": 0,
+   "max": 4,
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.stunned.value",
+    "aotm": "system.conditions.stunned.value"
+   }
+  },
+  {
+   "id": "conditions.blinded",
+   "label": "Blinded",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.blinded.value",
+    "aotm": "system.conditions.blinded.value"
+   }
+  },
+  {
+   "id": "conditions.confused",
+   "label": "Confused",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.confused.value",
+    "aotm": "system.conditions.confused.value"
+   }
+  },
+  {
+   "id": "conditions.dazzled",
+   "label": "Dazzled",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dazzled.value",
+    "aotm": "system.conditions.dazzled.value"
+   }
+  },
+  {
+   "id": "conditions.deafened",
+   "label": "Deafened",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.deafened.value",
+    "aotm": "system.conditions.deafened.value"
+   }
+  },
+  {
+   "id": "conditions.fascinated",
+   "label": "Fascinated",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.fascinated.value",
+    "aotm": "system.conditions.fascinated.value"
+   }
+  },
+  {
+   "id": "conditions.fatigued",
+   "label": "Fatigued",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.fatigued.value",
+    "aotm": "system.conditions.fatigued.value"
+   }
+  },
+  {
+   "id": "conditions.grabbed",
+   "label": "Grabbed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.grabbed.value",
+    "aotm": "system.conditions.grabbed.value"
+   }
+  },
+  {
+   "id": "conditions.immobilized",
+   "label": "Immobilized",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.immobilized.value",
+    "aotm": "system.conditions.immobilized.value"
+   }
+  },
+  {
+   "id": "conditions.off-guard",
+   "label": "Off-Guard",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.off-guard.value",
+    "aotm": "system.conditions.off-guard.value"
+   }
+  },
+  {
+   "id": "conditions.paralyzed",
+   "label": "Paralyzed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.paralyzed.value",
+    "aotm": "system.conditions.paralyzed.value"
+   }
+  },
+  {
+   "id": "conditions.prone",
+   "label": "Prone",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.prone.value",
+    "aotm": "system.conditions.prone.value"
+   }
+  },
+  {
+   "id": "conditions.restrained",
+   "label": "Restrained",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.restrained.value",
+    "aotm": "system.conditions.restrained.value"
+   }
+  },
+  {
+   "id": "conditions.unconscious",
+   "label": "Unconscious",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.unconscious.value",
+    "aotm": "system.conditions.unconscious.value"
+   }
+  },
+  {
+   "id": "roll.perception",
+   "label": "Perception",
+   "kind": "rollable",
+   "group": "Perception",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.perception.value",
+    "roll20": "@perception",
+    "aotm": "system.perception.value"
+   }
+  },
+  {
+   "id": "roll.fortitude",
+   "label": "Fortitude",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.saves.fortitude.value",
+    "roll20": "@saving_throws_fortitude",
+    "aotm": "system.saves.fortitude.value"
+   }
+  },
+  {
+   "id": "roll.reflex",
+   "label": "Reflex",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.saves.reflex.value",
+    "roll20": "@saving_throws_reflex",
+    "aotm": "system.saves.reflex.value"
+   }
+  },
+  {
+   "id": "roll.will",
+   "label": "Will",
+   "kind": "rollable",
+   "group": "Saves",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.saves.will.value",
+    "roll20": "@saving_throws_will",
+    "aotm": "system.saves.will.value"
+   }
+  },
+  {
+   "id": "roll.acrobatics",
+   "label": "Acrobatics",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.acrobatics.value",
+    "roll20": "@acrobatics",
+    "aotm": "system.skills.acrobatics.value"
+   }
+  },
+  {
+   "id": "roll.arcana",
+   "label": "Arcana",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.arcana.value",
+    "roll20": "@arcana",
+    "aotm": "system.skills.arcana.value"
+   }
+  },
+  {
+   "id": "roll.athletics",
+   "label": "Athletics",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.athletics.value",
+    "roll20": "@athletics",
+    "aotm": "system.skills.athletics.value"
+   }
+  },
+  {
+   "id": "roll.crafting",
+   "label": "Crafting",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.crafting.value",
+    "roll20": "@crafting",
+    "aotm": "system.skills.crafting.value"
+   }
+  },
+  {
+   "id": "roll.deception",
+   "label": "Deception",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.deception.value",
+    "roll20": "@deception",
+    "aotm": "system.skills.deception.value"
+   }
+  },
+  {
+   "id": "roll.diplomacy",
+   "label": "Diplomacy",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.diplomacy.value",
+    "roll20": "@diplomacy",
+    "aotm": "system.skills.diplomacy.value"
+   }
+  },
+  {
+   "id": "roll.intimidation",
+   "label": "Intimidation",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.intimidation.value",
+    "roll20": "@intimidation",
+    "aotm": "system.skills.intimidation.value"
+   }
+  },
+  {
+   "id": "roll.medicine",
+   "label": "Medicine",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.medicine.value",
+    "roll20": "@medicine",
+    "aotm": "system.skills.medicine.value"
+   }
+  },
+  {
+   "id": "roll.nature",
+   "label": "Nature",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.nature.value",
+    "roll20": "@nature",
+    "aotm": "system.skills.nature.value"
+   }
+  },
+  {
+   "id": "roll.occultism",
+   "label": "Occultism",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.occultism.value",
+    "roll20": "@occultism",
+    "aotm": "system.skills.occultism.value"
+   }
+  },
+  {
+   "id": "roll.performance",
+   "label": "Performance",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.performance.value",
+    "roll20": "@performance",
+    "aotm": "system.skills.performance.value"
+   }
+  },
+  {
+   "id": "roll.religion",
+   "label": "Religion",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.religion.value",
+    "roll20": "@religion",
+    "aotm": "system.skills.religion.value"
+   }
+  },
+  {
+   "id": "roll.society",
+   "label": "Society",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.society.value",
+    "roll20": "@society",
+    "aotm": "system.skills.society.value"
+   }
+  },
+  {
+   "id": "roll.stealth",
+   "label": "Stealth",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.stealth.value",
+    "roll20": "@stealth",
+    "aotm": "system.skills.stealth.value"
+   }
+  },
+  {
+   "id": "roll.survival",
+   "label": "Survival",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.survival.value",
+    "roll20": "@survival",
+    "aotm": "system.skills.survival.value"
+   }
+  },
+  {
+   "id": "roll.thievery",
+   "label": "Thievery",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d20+",
+   "at": {
+    "foundry": "system.skills.thievery.value",
+    "roll20": "@thievery",
+    "aotm": "system.skills.thievery.value"
+   }
+  }
+ ],
+ "aliases": {
+  "roll20": {
+   "items.ancestry.name": "@ancestry_heritage",
+   "items.background.name": "@background",
+   "items.class.name": "@class",
+   "system.details.deity.value": "@deity",
+   "system.details.age.value": "@age",
+   "system.traits.size.value": "@size",
+   "system.attributes.speed.value": "@speed",
+   "system.attributes.classDC.value": "@class_dc",
+   "system.abilities.str.mod": "@strength_modifier",
+   "system.abilities.dex.mod": "@dexterity_modifier",
+   "system.abilities.con.mod": "@constitution_modifier",
+   "system.abilities.int.mod": "@intelligence_modifier",
+   "system.abilities.wis.mod": "@wisdom_modifier",
+   "system.abilities.cha.mod": "@charisma_modifier",
+   "items.feat": {
+    "repeating": "feat-class",
+    "fields": {
+     "name": "feat_class"
+    }
+   },
+   "items.weapon": {
+    "repeating": "melee-strikes",
+    "fields": {
+     "name": "weapon"
+    }
+   },
+   "items.equipment": {
+    "repeating": "items-other",
+    "fields": {
+     "name": "other_item",
+     "system.quantity": "other_quantity"
+    }
+   }
+  },
+  "aotm": {
+   "items.ancestry.name": "system.details.ancestry.value",
+   "items.heritage.name": "system.details.heritage.value",
+   "items.background.name": "system.details.background.value",
+   "items.class.name": "system.details.class.value"
+  }
+ },
+ "derive": "pf2e",
+ "roll": {
+  "mode": "d20",
+  "degrees": "pf2e"
+ }
+}

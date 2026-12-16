@@ -1,0 +1,262 @@
+{
+  "TABULA": {
+    "TabTitle": "Table",
+    "Tab": {
+      "SignIn": "Sign in",
+      "LinkParty": "Link a party",
+      "Party": "Party",
+      "RetryNow": "Try now",
+      "Outbox": "Waiting to be sent",
+      "Start": "Getting started",
+      "Step1": "Sign in with your AOTM account (the key button).",
+      "Step2": "Link this world to a party: one you made in AOTM, or a new one.",
+      "Step3": "Link each player's actor to their seat (Link actors).",
+      "NoSlotTable": "This game system has no slot table yet: rolls, chat, handouts and the calendar work; sheets do not change from the table.",
+      "NoSeats": "Nobody sits at this table yet: players join from AOTM with the invitation you give them.",
+      "LinkActors": "Link actors",
+      "HeldByFoundry": "sheet in Foundry",
+      "HeldByAotm": "sheet in AOTM",
+      "Calendar": "Calendar",
+      "AdvanceTime": "Advance time",
+      "AskRoll": "Ask a roll",
+      "Holdings": "Holdings",
+      "NoReport": "No report yet.",
+      "Pending": "Pending",
+      "Accept": "Accept",
+      "Refuse": "Refuse",
+      "RollWaiting": "{name}: waiting for rolls",
+      "NothingPending": "Nothing is waiting.",
+      "Handouts": "Handouts",
+      "NoHandouts": "No handouts yet.",
+      "History": "History",
+      "NoHistory": "Nothing has happened at this table yet.",
+      "Switches": "What goes through:",
+      "On": "on",
+      "Off": "off",
+      "ChangeSwitches": "Change",
+      "SendHandout": "Send a handout"
+    },
+    "Status": {
+      "off": "Not connected",
+      "unlinked": "Not linked to a party",
+      "unlinkedHint": "The GM links this world to a Tabula party from this tab.",
+      "signed-out": "Not signed in",
+      "signed-outHint": "Sign in with your AOTM account to connect this world to its table.",
+      "connecting": "Connecting…",
+      "online": "Connected",
+      "offline": "Offline, retrying…",
+      "offlineHint": "The table's server cannot be reached. Trying again in {s} s; changes made meanwhile are kept and sent when it is back.",
+      "refused": "The server refused",
+      "not-master": "You are not this party's master",
+      "not-masterHint": "{name}",
+      "NotMasterDetail": "Signed in as {user}, who is not the master of {party}. Sign in as the master, or link another party.",
+      "no-gm": "No GM connected",
+      "no-gmHint": "The table's news reaches this world when a GM is here. Your rolls are kept and sent then.",
+      "other-gm": "Another GM is connected for the table",
+      "other-gmHint": "{name} talks to the table for this world.",
+      "LostRoom": "the connection to the table was lost",
+      "TokenRefused": "The server did not accept the sign-in: sign in again."
+    },
+    "State": {
+      "seen": "seen",
+      "applied": "applied",
+      "refused": "refused",
+      "disputed": "disputed"
+    },
+    "Settings": {
+      "server": {
+        "Name": "Table server",
+        "Hint": "The Lilienstern server that keeps the party's log (Tabula)."
+      },
+      "actorsOut": {
+        "Name": "Actors to the table",
+        "Hint": "Changes to linked actors in Foundry (hit points, conditions, experience, money, items) are sent to the table."
+      },
+      "actorsIn": {
+        "Name": "Table to actors",
+        "Hint": "The table's changes to linked characters are applied to their actors."
+      },
+      "rolls": {
+        "Name": "Rolls",
+        "Hint": "Rolls of linked actors go to the table; the table's rolls and roll requests appear in chat."
+      },
+      "handouts": {
+        "Name": "Handouts",
+        "Hint": "Journal entries shown to players go to the table; the table's handouts become journal entries."
+      },
+      "chat": {
+        "Name": "GM chat",
+        "Hint": "The GM's chat messages go to the table, and the table's talk appears in chat."
+      },
+      "issuer": {
+        "Name": "Sign-in provider",
+        "Hint": "The identity provider of AOTM (OpenID Connect)."
+      },
+      "clientId": {
+        "Name": "Sign-in application",
+        "Hint": "The application id at the sign-in provider. The default is AOTM's."
+      }
+    },
+    "SignIn": {
+      "Title": "Sign in to the table",
+      "SignedInAs": "Signed in as {user}.",
+      "Expired": "The sign-in of {user} has expired.",
+      "NotSignedIn": "Not signed in.",
+      "Intro": "Only the GM signs in, with the AOTM account that is the party's master. Three ways:",
+      "CodeTitle": "Sign in with a code",
+      "CodeHint": "approve a short code on any device; works for any Foundry address.",
+      "WindowTitle": "Sign-in window",
+      "WindowHint": "works when the sign-in application lists {url} as a redirect address.",
+      "PasteTitle": "Paste a token",
+      "PasteHint": "a token copied from AOTM's site.",
+      "PasteHelp": "Paste the sign-in token (it starts with eyJ). It stays in this browser only.",
+      "Use": "Use it",
+      "SignOut": "Sign out",
+      "CodeStep1": "1. Open this page, on this or another device:",
+      "CodeStep2": "2. Sign in with your AOTM account and enter this code:",
+      "Waiting": "Waiting for your approval…",
+      "Done": "Signed in as {user}.",
+      "Failed": "Sign-in failed: {why}.",
+      "DeviceOff": "Sign-in with a code needs the AOTM application to allow it (see the module's README); until then, paste a token.",
+      "Insecure": "This page is not served over https: use a code or paste a token."
+    },
+    "Link": {
+      "Title": "Link this world to a party",
+      "Intro": "A party is the table: its seats, its calendar and its log. Link this world to the party you master.",
+      "Server": "Table server",
+      "Known": "Parties linked before",
+      "ById": "Party id",
+      "ByIdHint": "AOTM shows the party id on the party's page, under its table.",
+      "NewTitle": "Or start a new party here.",
+      "NewHint": "It plays with {model}; players join it with invitations.",
+      "NewName": "Name",
+      "Link": "Link",
+      "Create": "Create",
+      "Unlink": "Unlink",
+      "SignInFirst": "Sign in first.",
+      "Created": "Party {name} created ({id}).",
+      "Failed": "Linking failed: {why}"
+    },
+    "Actors": {
+      "Title": "Link actors to seats",
+      "Intro": "Pick the Foundry actor of each seat, and where its sheet is kept.",
+      "Seat": "Seat",
+      "Actor": "Actor",
+      "Holder": "The sheet is kept in",
+      "SeatOf": "{seat} · {user}",
+      "NotLinked": "— not linked —",
+      "HolderFoundry": "Foundry",
+      "HolderAotm": "AOTM",
+      "HolderHint": "Foundry: the table's changes are applied to the actor and Foundry answers for it. AOTM: the actor mirrors the AOTM sheet; a player's changes to what the GM decides wait for the GM.",
+      "NoSeats": "Nobody sits at this table yet. Make an invitation for each player.",
+      "NeedOnline": "Connect to the table first.",
+      "Saved": "{n} actors linked.",
+      "Invite": "Make an invitation",
+      "InviteIntro": "Give this one-time invitation to a player: they take their seat with it from AOTM.",
+      "InviteHint": "It is shown only now, and works once.",
+      "InviteFailed": "No invitation: {why}"
+    },
+    "Ask": {
+      "Title": "Ask a roll",
+      "Intro": "The players roll in Foundry or on their phones; the results come back here.",
+      "What": "Roll",
+      "Other": "Something else (name it below)",
+      "Label": "Name",
+      "LabelHint": "optional: how the roll is called",
+      "Dc": "Difficulty (DC)",
+      "Who": "Who rolls",
+      "Text": "Note",
+      "Send": "Ask",
+      "NeedWhat": "Pick a roll or name one."
+    },
+    "Time": {
+      "Title": "Advance time",
+      "Now": "Now: {now}",
+      "HowMuch": "How much",
+      "Phase": "Phase",
+      "PhaseAsUnits": "as the time passed says",
+      "Why": "What happened",
+      "Advance": "Advance"
+    },
+    "Dialog": {
+      "Cancel": "Cancel",
+      "Close": "Close",
+      "Save": "Save",
+      "Copy": "Copy"
+    },
+    "Card": {
+      "RollAsked": "{who} asks a roll",
+      "Waiting": "waiting",
+      "Roll": "Roll",
+      "RollAs": "Roll as {name}",
+      "RolledAt": "{who} rolled at the table",
+      "SaysAtTable": "{who}, at the table",
+      "Table": "The table",
+      "Tick": "turn {n}",
+      "ARoll": "A roll"
+    },
+    "Handout": {
+      "Untitled": "Handout",
+      "Arrived": "A handout arrived",
+      "CannotOpen": "This handout is sealed for other devices: this browser cannot open it.",
+      "NoJournal": "There is no journal entry to send yet.",
+      "SendTitle": "Send a handout to the table",
+      "SendIntro": "Pick a journal entry. To everyone, it is public; ticking seats seals it for them (and the GM) only.",
+      "Which": "Journal entry",
+      "ToWhom": "To whom",
+      "Everyone": "everyone at the table (public)",
+      "SealHint": "A sealed handout opens only on the devices of its players (AOTM's apps), and in Foundry only for the players of those seats. Showing a journal entry to players from its own window sends it too.",
+      "Send": "Send"
+    },
+    "Entry": {
+      "ChangedInFoundry": "changed in Foundry",
+      "MovedInFoundry": "moved in Foundry",
+      "ChangedByPlayer": "changed in Foundry by {user}",
+      "AcceptedFromPlayer": "asked in Foundry by {user}, accepted"
+    },
+    "Notify": {
+      "KeptRefused": "Tabula: a change kept while offline was refused: {why}",
+      "MirrorRefused": "Tabula: {name} could not take a change from the table (see the console).",
+      "Proposal": "Tabula: {who} asks something (Table tab).",
+      "HeldForGM": "Your change was sent to the GM: it applies when they accept it.",
+      "CannotSeal": "this browser cannot seal handouts (it needs https, and the table's keys)",
+      "HandoutSent": "Tabula: \"{title}\" sent to the table.",
+      "HandoutNotSent": "Tabula: the handout was not sent: {why}",
+      "Failed": "Tabula: {why}",
+      "GMOnly": "Only the GM uses /tabula."
+    },
+    "Msg": {
+      "TheGM": "the GM",
+      "TheTable": "the table",
+      "TheParty": "the party",
+      "AnApp": "an app",
+      "Everyone": "everyone",
+      "CondOn": "{name} on",
+      "CondOff": "{name} off",
+      "Asks": "asks: {what}",
+      "Transfer": "{what}: {from} → {to}",
+      "RollOf": "Roll {name}",
+      "Dc": "DC {n}",
+      "Difficulty": "difficulty {n}",
+      "Handout": "Handout: {name}",
+      "HandoutSealed": "Sealed handout: {name} → {to}",
+      "Revealed": "A handout was revealed",
+      "Accepted": "Accepted {what}",
+      "AcceptedOf": "Accepted {name}'s request: {what}",
+      "Refused": "Refused",
+      "RefusedOf": "Refused {name}'s request",
+      "Withdrew": "Withdrew a request",
+      "AtTable": "At the table: {names}",
+      "NobodyYet": "nobody yet",
+      "SheetUpdated": "Sheet updated",
+      "TimePasses": "Time passes: {what}",
+      "HoldingReport": "{name}: turn {tick}",
+      "HoldingAttached": "New holding: {name}",
+      "Declare": "Downtime: {what}",
+      "DeclareAsk": "Asks for downtime: {what}",
+      "Resolved": "Downtime resolved: {what}",
+      "SessionStart": "Session {n} begins",
+      "SessionEnd": "Session {n} ends"
+    }
+  }
+}

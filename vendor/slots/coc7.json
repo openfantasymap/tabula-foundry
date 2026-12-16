@@ -1,0 +1,848 @@
+{
+ "ruleset": "coc7",
+ "label": "Call of Cthulhu 7e",
+ "tabula": {
+  "foundry": "CoC7",
+  "roll20": "Call of Cthulhu 7th Ed"
+ },
+ "slots": [
+  {
+   "id": "tracks.hp",
+   "label": "Hit Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attribs.hp.value",
+    "roll20": "@hp",
+    "aotm": "system.attribs.hp.value"
+   },
+   "maxAt": {
+    "foundry": "system.attribs.hp.max",
+    "roll20": "@hp.max",
+    "aotm": "system.attribs.hp.max"
+   }
+  },
+  {
+   "id": "tracks.sanity",
+   "label": "Sanity",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attribs.san.value",
+    "roll20": "@san",
+    "aotm": "system.attribs.san.value"
+   },
+   "maxAt": {
+    "foundry": "system.attribs.san.max",
+    "roll20": "@san.max",
+    "aotm": "system.attribs.san.max"
+   }
+  },
+  {
+   "id": "tracks.luck",
+   "label": "Luck",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 99,
+   "control": "player",
+   "at": {
+    "foundry": "system.attribs.lck.value",
+    "roll20": "@luck",
+    "aotm": "system.attribs.lck.value"
+   }
+  },
+  {
+   "id": "tracks.mp",
+   "label": "Magic Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.attribs.mp.value",
+    "roll20": "@mp",
+    "aotm": "system.attribs.mp.value"
+   },
+   "maxAt": {
+    "foundry": "system.attribs.mp.max",
+    "roll20": "@mp.max",
+    "aotm": "system.attribs.mp.max"
+   }
+  },
+  {
+   "id": "values.cash",
+   "label": "Cash",
+   "kind": "value",
+   "type": "text",
+   "group": "Money",
+   "control": "master",
+   "at": {
+    "foundry": "system.monetary.cash",
+    "roll20": "@cash",
+    "aotm": "system.monetary.cash"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {
+    "foundry": {
+     "array": "items",
+     "type": "item",
+     "name": "name",
+     "qty": "system.quantity"
+    },
+    "aotm": {
+     "array": "items",
+     "type": "item",
+     "name": "name",
+     "qty": "system.quantity"
+    }
+   }
+  },
+  {
+   "id": "values.mov",
+   "label": "Move",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.attribs.mov.value",
+    "roll20": "@mov",
+    "aotm": "system.attribs.mov.value"
+   }
+  },
+  {
+   "id": "values.build",
+   "label": "Build",
+   "kind": "value",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.attribs.build.value",
+    "roll20": "@build",
+    "aotm": "system.attribs.build.value"
+   }
+  },
+  {
+   "id": "values.db",
+   "label": "Damage Bonus",
+   "kind": "value",
+   "type": "text",
+   "group": "Details",
+   "control": "master",
+   "at": {
+    "foundry": "system.attribs.db.value",
+    "roll20": "@damage_bonus",
+    "aotm": "system.attribs.db.value"
+   }
+  },
+  {
+   "id": "conditions.temporary-insanity",
+   "label": "Temporary Insanity",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.tempoInsane.value",
+    "roll20": "@temp_insane",
+    "aotm": "system.conditions.tempoInsane.value"
+   }
+  },
+  {
+   "id": "conditions.indefinite-insanity",
+   "label": "Indefinite Insanity",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.indefInsane.value",
+    "roll20": "@indef_insane",
+    "aotm": "system.conditions.indefInsane.value"
+   }
+  },
+  {
+   "id": "conditions.major-wound",
+   "label": "Major Wound",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.criticalWounds.value",
+    "roll20": "@major-wound-toggle",
+    "aotm": "system.conditions.criticalWounds.value"
+   }
+  },
+  {
+   "id": "conditions.dying",
+   "label": "Dying",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.dying.value",
+    "roll20": "@dying",
+    "aotm": "system.conditions.dying.value"
+   }
+  },
+  {
+   "id": "conditions.unconscious",
+   "label": "Unconscious",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.unconscious.value",
+    "aotm": "system.conditions.unconscious.value"
+   }
+  },
+  {
+   "id": "conditions.prone",
+   "label": "Prone",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "foundry": "system.conditions.prone.value",
+    "aotm": "system.conditions.prone.value"
+   }
+  },
+  {
+   "id": "roll.str",
+   "label": "STR",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.str.value",
+    "roll20": "@str",
+    "aotm": "system.characteristics.str.value"
+   }
+  },
+  {
+   "id": "roll.con",
+   "label": "CON",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.con.value",
+    "roll20": "@con",
+    "aotm": "system.characteristics.con.value"
+   }
+  },
+  {
+   "id": "roll.siz",
+   "label": "SIZ",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.siz.value",
+    "roll20": "@siz",
+    "aotm": "system.characteristics.siz.value"
+   }
+  },
+  {
+   "id": "roll.dex",
+   "label": "DEX",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.dex.value",
+    "roll20": "@dex",
+    "aotm": "system.characteristics.dex.value"
+   }
+  },
+  {
+   "id": "roll.app",
+   "label": "APP",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.app.value",
+    "roll20": "@app",
+    "aotm": "system.characteristics.app.value"
+   }
+  },
+  {
+   "id": "roll.int",
+   "label": "INT",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.int.value",
+    "roll20": "@int",
+    "aotm": "system.characteristics.int.value"
+   }
+  },
+  {
+   "id": "roll.pow",
+   "label": "POW",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.pow.value",
+    "roll20": "@pow",
+    "aotm": "system.characteristics.pow.value"
+   }
+  },
+  {
+   "id": "roll.edu",
+   "label": "EDU",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.characteristics.edu.value",
+    "roll20": "@edu",
+    "aotm": "system.characteristics.edu.value"
+   }
+  },
+  {
+   "id": "roll.luck",
+   "label": "Luck",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.attribs.lck.value",
+    "roll20": "@luck",
+    "aotm": "system.attribs.lck.value"
+   }
+  },
+  {
+   "id": "roll.sanity",
+   "label": "Sanity",
+   "kind": "rollable",
+   "group": "Characteristics",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.attribs.san.value",
+    "roll20": "@san",
+    "aotm": "system.attribs.san.value"
+   }
+  },
+  {
+   "id": "roll.accounting",
+   "label": "Accounting",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.accounting.value",
+    "roll20": "@accounting",
+    "aotm": "system.skills.accounting.value"
+   }
+  },
+  {
+   "id": "roll.anthropology",
+   "label": "Anthropology",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.anthropology.value",
+    "roll20": "@anthropology",
+    "aotm": "system.skills.anthropology.value"
+   }
+  },
+  {
+   "id": "roll.appraise",
+   "label": "Appraise",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.appraise.value",
+    "roll20": "@appraise",
+    "aotm": "system.skills.appraise.value"
+   }
+  },
+  {
+   "id": "roll.archaeology",
+   "label": "Archaeology",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.archaeology.value",
+    "roll20": "@archaeology",
+    "aotm": "system.skills.archaeology.value"
+   }
+  },
+  {
+   "id": "roll.charm",
+   "label": "Charm",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.charm.value",
+    "roll20": "@charm",
+    "aotm": "system.skills.charm.value"
+   }
+  },
+  {
+   "id": "roll.climb",
+   "label": "Climb",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.climb.value",
+    "roll20": "@climb",
+    "aotm": "system.skills.climb.value"
+   }
+  },
+  {
+   "id": "roll.credit-rating",
+   "label": "Credit Rating",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.credit-rating.value",
+    "roll20": "@credit_rating",
+    "aotm": "system.skills.credit-rating.value"
+   }
+  },
+  {
+   "id": "roll.cthulhu-mythos",
+   "label": "Cthulhu Mythos",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.cthulhu-mythos.value",
+    "roll20": "@cthulhu_mythos",
+    "aotm": "system.skills.cthulhu-mythos.value"
+   }
+  },
+  {
+   "id": "roll.disguise",
+   "label": "Disguise",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.disguise.value",
+    "roll20": "@disguise",
+    "aotm": "system.skills.disguise.value"
+   }
+  },
+  {
+   "id": "roll.dodge",
+   "label": "Dodge",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.dodge.value",
+    "roll20": "@dodge",
+    "aotm": "system.skills.dodge.value"
+   }
+  },
+  {
+   "id": "roll.drive-auto",
+   "label": "Drive Auto",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.drive-auto.value",
+    "roll20": "@drive_auto",
+    "aotm": "system.skills.drive-auto.value"
+   }
+  },
+  {
+   "id": "roll.elec-repair",
+   "label": "Electrical Repair",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.elec-repair.value",
+    "roll20": "@elec_repair",
+    "aotm": "system.skills.elec-repair.value"
+   }
+  },
+  {
+   "id": "roll.fast-talk",
+   "label": "Fast Talk",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.fast-talk.value",
+    "roll20": "@fast_talk",
+    "aotm": "system.skills.fast-talk.value"
+   }
+  },
+  {
+   "id": "roll.fighting-brawl",
+   "label": "Fighting (Brawl)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.fighting-brawl.value",
+    "roll20": "@fighting_brawl",
+    "aotm": "system.skills.fighting-brawl.value"
+   }
+  },
+  {
+   "id": "roll.firearms-handgun",
+   "label": "Firearms (Handgun)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.firearms-handgun.value",
+    "roll20": "@firearms_handgun",
+    "aotm": "system.skills.firearms-handgun.value"
+   }
+  },
+  {
+   "id": "roll.firearms-rifle",
+   "label": "Firearms (Rifle/Shotgun)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.firearms-rifle.value",
+    "roll20": "@firearms_rifle",
+    "aotm": "system.skills.firearms-rifle.value"
+   }
+  },
+  {
+   "id": "roll.first-aid",
+   "label": "First Aid",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.first-aid.value",
+    "roll20": "@first_aid",
+    "aotm": "system.skills.first-aid.value"
+   }
+  },
+  {
+   "id": "roll.history",
+   "label": "History",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.history.value",
+    "roll20": "@history",
+    "aotm": "system.skills.history.value"
+   }
+  },
+  {
+   "id": "roll.intimidate",
+   "label": "Intimidate",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.intimidate.value",
+    "roll20": "@intimidate",
+    "aotm": "system.skills.intimidate.value"
+   }
+  },
+  {
+   "id": "roll.jump",
+   "label": "Jump",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.jump.value",
+    "roll20": "@jump",
+    "aotm": "system.skills.jump.value"
+   }
+  },
+  {
+   "id": "roll.language-own",
+   "label": "Language (Own)",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.language-own.value",
+    "roll20": "@language_own",
+    "aotm": "system.skills.language-own.value"
+   }
+  },
+  {
+   "id": "roll.law",
+   "label": "Law",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.law.value",
+    "roll20": "@law",
+    "aotm": "system.skills.law.value"
+   }
+  },
+  {
+   "id": "roll.library-use",
+   "label": "Library Use",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.library-use.value",
+    "roll20": "@library_use",
+    "aotm": "system.skills.library-use.value"
+   }
+  },
+  {
+   "id": "roll.listen",
+   "label": "Listen",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.listen.value",
+    "roll20": "@listen",
+    "aotm": "system.skills.listen.value"
+   }
+  },
+  {
+   "id": "roll.locksmith",
+   "label": "Locksmith",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.locksmith.value",
+    "roll20": "@locksmith",
+    "aotm": "system.skills.locksmith.value"
+   }
+  },
+  {
+   "id": "roll.mech-repair",
+   "label": "Mechanical Repair",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.mech-repair.value",
+    "roll20": "@mech_repair",
+    "aotm": "system.skills.mech-repair.value"
+   }
+  },
+  {
+   "id": "roll.medicine",
+   "label": "Medicine",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.medicine.value",
+    "roll20": "@medicine",
+    "aotm": "system.skills.medicine.value"
+   }
+  },
+  {
+   "id": "roll.natural-world",
+   "label": "Natural World",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.natural-world.value",
+    "roll20": "@natural_world",
+    "aotm": "system.skills.natural-world.value"
+   }
+  },
+  {
+   "id": "roll.navigate",
+   "label": "Navigate",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.navigate.value",
+    "roll20": "@navigate",
+    "aotm": "system.skills.navigate.value"
+   }
+  },
+  {
+   "id": "roll.occult",
+   "label": "Occult",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.occult.value",
+    "roll20": "@occult",
+    "aotm": "system.skills.occult.value"
+   }
+  },
+  {
+   "id": "roll.op-hv-machine",
+   "label": "Operate Heavy Machinery",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.op-hv-machine.value",
+    "roll20": "@op_hv_machine",
+    "aotm": "system.skills.op-hv-machine.value"
+   }
+  },
+  {
+   "id": "roll.persuade",
+   "label": "Persuade",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.persuade.value",
+    "roll20": "@persuade",
+    "aotm": "system.skills.persuade.value"
+   }
+  },
+  {
+   "id": "roll.psychoanalysis",
+   "label": "Psychoanalysis",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.psychoanalysis.value",
+    "roll20": "@psychoanalysis",
+    "aotm": "system.skills.psychoanalysis.value"
+   }
+  },
+  {
+   "id": "roll.psychology",
+   "label": "Psychology",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.psychology.value",
+    "roll20": "@psychology",
+    "aotm": "system.skills.psychology.value"
+   }
+  },
+  {
+   "id": "roll.ride",
+   "label": "Ride",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.ride.value",
+    "roll20": "@ride",
+    "aotm": "system.skills.ride.value"
+   }
+  },
+  {
+   "id": "roll.sleight-of-hand",
+   "label": "Sleight of Hand",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.sleight-of-hand.value",
+    "roll20": "@sleight_of_hand",
+    "aotm": "system.skills.sleight-of-hand.value"
+   }
+  },
+  {
+   "id": "roll.spot-hidden",
+   "label": "Spot Hidden",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.spot-hidden.value",
+    "roll20": "@spot_hidden",
+    "aotm": "system.skills.spot-hidden.value"
+   }
+  },
+  {
+   "id": "roll.stealth",
+   "label": "Stealth",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.stealth.value",
+    "roll20": "@stealth",
+    "aotm": "system.skills.stealth.value"
+   }
+  },
+  {
+   "id": "roll.swim",
+   "label": "Swim",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.swim.value",
+    "roll20": "@swim",
+    "aotm": "system.skills.swim.value"
+   }
+  },
+  {
+   "id": "roll.throw",
+   "label": "Throw",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.throw.value",
+    "roll20": "@throw",
+    "aotm": "system.skills.throw.value"
+   }
+  },
+  {
+   "id": "roll.track",
+   "label": "Track",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "1d100<=",
+   "at": {
+    "foundry": "system.skills.track.value",
+    "roll20": "@track",
+    "aotm": "system.skills.track.value"
+   }
+  }
+ ],
+ "aliases": {
+  "roll20": {
+   "system.infos.occupation": "@occupation",
+   "system.infos.age": "@age",
+   "system.infos.sex": "@sex",
+   "system.infos.residence": "@residence",
+   "system.infos.birthplace": "@birthplace",
+   "system.monetary.spendingLevel": "@spending_level",
+   "system.monetary.assets": "@assets"
+  }
+ },
+ "derive": "coc7",
+ "roll": {
+  "mode": "percentile",
+  "levels": true,
+  "bonusDiceAt": "flags.aotm.bonusDice"
+ }
+}
