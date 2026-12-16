@@ -7,12 +7,12 @@
 //    provider allows the grant for the application (see the README: an administrator ticks
 //    "Device Code" on the application, or makes an application for Tabula for Foundry VTT).
 // 2. A sign-in window (authorization code with PKCE): works where the provider lists
-//    `<this Foundry>/modules/tabula/oidc-callback.html` among the application's redirect URIs.
+//    `<this Foundry>/modules/tabula-foundry/oidc-callback.html` among the application's redirect URIs.
 // 3. Pasting a token: always works (a token from AOTM's site).
 //
 // The token is kept in this browser only (a client setting): never in the world, which players
 // can read. The id token is used (its audience is the application, which Lilienstern checks).
-import { get, set } from './settings.js';
+import { get, set, MODULE } from './settings.js';
 
 const B64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const random = (n) => B64(globalThis.crypto.getRandomValues(new Uint8Array(n)));
@@ -120,7 +120,7 @@ export async function deviceSignIn({ issuer, clientId, onCode, signal }) {
 }
 
 /** The redirect URI of the sign-in window: this Foundry's copy of the module's callback page. */
-export const callbackUrl = () => new URL('modules/tabula/oidc-callback.html', window.location.href.replace(/\/(game|join|setup)([?#].*)?$/, '/')).toString();
+export const callbackUrl = () => new URL(`modules/${MODULE}/oidc-callback.html`, window.location.href.replace(/\/(game|join|setup)([?#].*)?$/, '/')).toString();
 
 /** Sign-in window (PKCE). Call it from a click. Resolves to the token. */
 export async function windowSignIn({ issuer, clientId }) {

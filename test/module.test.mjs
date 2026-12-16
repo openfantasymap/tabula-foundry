@@ -143,7 +143,7 @@ async function writerWith({ system = 'blades-in-the-dark', holder = 'foundry' } 
   const actor = addActor({ ...sheet, _id: 'actorPell0000000', name: 'Pell' });
   await set('party', { id: 'p1', name: 'Crows' });
   await set('links', { [actor.id]: { seat: 's2', character: 'c2', holder } });
-  await actor.setFlag('tabula', 'stamp', { p1: 0 });
+  await actor.setFlag('tabula-foundry', 'stamp', { p1: 0 });
   const w = new Writer();
   const sent = [];
   w.status = { code: 'online' };
@@ -164,7 +164,7 @@ test('table → actor: committed changes apply once, after the stamp; Foundry-ma
   add(raise('m-2', [{ op: 'adjust', target: { character: 'c2' }, field: 'currencies.coin', delta: -50 }]));
   await w.applyToActors();
   assert.equal(actor.toObject().system.coins, '5', '2 + 3; the Foundry-made +100 is already on the sheet; -50 is refused');
-  assert.equal(actor.getFlag('tabula', 'stamp').p1, 3);
+  assert.equal(actor.getFlag('tabula-foundry', 'stamp').p1, 3);
   const receipts = sent.filter((x) => x.type === 'receipt');
   assert.deepEqual(receipts.map((r) => [r.body.state, r.body.refs, r.body.character]), [['applied', ['m-1'], 'c2'], ['refused', ['m-2'], 'c2']]);
   assert.deepEqual(receipts[0].opts.to, ['master', 'seat:s2']);

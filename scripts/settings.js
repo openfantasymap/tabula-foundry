@@ -1,7 +1,7 @@
 // The module's settings. World settings are the table's link and the switches (every player's
 // client reads them: nothing secret there); client settings stay in the GM's browser (the
 // sign-in, the device keys that open sealed handouts, entries waiting to be sent).
-export const MODULE = 'tabula';
+export const MODULE = 'tabula-foundry';
 export const CHANNEL = `module.${MODULE}`;
 export const DEFAULTS = {
   server: 'https://lilienstern.fantasymaps.org',

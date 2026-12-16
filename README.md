@@ -39,7 +39,7 @@ Only the GM does the setup. Players have nothing to install or configure.
      This works whatever the address of your Foundry server. It needs the AOTM application at
      the identity provider to allow the *device code* grant (see "For administrators").
    - **Sign-in window.** A pop-up window. This works only when the identity provider lists
-     `https://<your Foundry>/modules/tabula/oidc-callback.html` among the application's
+     `https://<your Foundry>/modules/tabula-foundry/oidc-callback.html` among the application's
      redirect addresses.
    - **Paste a token.** Paste a sign-in token copied from AOTM.
 
