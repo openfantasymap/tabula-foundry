@@ -1,4 +1,4 @@
-// Vendored from openfantasymap/charsheet src/app/field-path.ts at eed44a0 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
+// Vendored from openfantasymap/charsheet src/app/field-path.ts at aa8a288 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
 /**
  * Roll20 characters keep their values as `attribs: [{name, current, max}]`; a path `@name`
  * reads an attribute's current value and `@name.max` its maximum (or the `name_max` attribute).

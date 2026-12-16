@@ -1,4 +1,4 @@
-// Vendored from openfantasymap/charsheet src/app/live/slots.ts at eed44a0 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
+// Vendored from openfantasymap/charsheet src/app/live/slots.ts at aa8a288 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
 /**
  * Slot tables (Tabula SPEC §13.3): the named things of a system's sheets — stress, coin, hit
  * points, xp, conditions, inventory, rollable skills and saves — and where each lives in a

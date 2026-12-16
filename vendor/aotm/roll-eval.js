@@ -1,4 +1,4 @@
-// Vendored from openfantasymap/charsheet src/app/roll-eval.ts at eed44a0 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
+// Vendored from openfantasymap/charsheet src/app/roll-eval.ts at aa8a288 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
 export const DEGREES = ['critical-failure', 'failure', 'success', 'critical-success'];
 /**
  * The degree of success of a d20 check (Pathfinder 2e): beat the DC by 10 for a critical
