@@ -98,8 +98,8 @@ test('what one character lost and another gained in the same moment is a transfe
 });
 
 test('rolls: slot dice as Foundry formulas, judged with AOTM\'s rules; free rolls from a system\'s card', () => {
-  assert.equal(formulaFor('pool:d6', 2), '2d6');
-  assert.equal(formulaFor('pool:d6', 0), '2d6');
+  assert.equal(formulaFor('pool:d6', 2), '2d6kh');
+  assert.equal(formulaFor('pool:d6', 0), '2d6kl');
   assert.equal(formulaFor('1d20+', 5), '1d20 + 5');
   assert.equal(formulaFor('1d20+', -1), '1d20 - 1');
   assert.equal(judge('pool:d6', 2, undefined, [6, 6]).outcome, 'critical');

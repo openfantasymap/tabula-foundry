@@ -31,7 +31,11 @@ export function registerTab(app) {
     return;
   }
   // Foundry 12: the sidebar's tabs come from Sidebar#getData; the tab replaces its <template>.
-  const S = globalThis.Sidebar;
+  // Foundry 12's classes are global bindings of its scripts, not properties of globalThis.
+  // eslint-disable-next-line no-undef
+  const S = Sidebar;
+  // eslint-disable-next-line no-undef
+  const Tab = SidebarTab;
   const getData = S.prototype.getData;
   S.prototype.getData = function tabulaGetData(options) {
     const data = getData.call(this, options);
@@ -43,7 +47,7 @@ export function registerTab(app) {
     if (!tabs.tabula) tabs.tabula = { tooltip: 'TABULA.TabTitle', icon: ICON };
     return { ...data, tabs };
   };
-  class TableTabV12 extends globalThis.SidebarTab {
+  class TableTabV12 extends Tab {
     static get defaultOptions() {
       return foundry.utils.mergeObject(super.defaultOptions, { id: 'tabula', template: TEMPLATE, title: game.i18n.localize('TABULA.TabTitle'), classes: ['tab', 'sidebar-tab', 'tabula-sidebar'] });
     }

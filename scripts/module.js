@@ -116,12 +116,12 @@ class Tabula {
       proposals: gm?.proposals || [],
       requests,
       pendingCount: (gm?.proposals?.length || 0) + requests.length + myRolls.length,
-      history: gm ? gm.history : view.history || [],
+      history: gm?.history?.length ? gm.history : view.history || [],
       outbox: view.outbox || 0,
       noSystem: !book,
       system: game.system.title || game.system.id,
       switches,
-      steps: isGM && !online ? {
+      steps: isGM && (!describeToken(get('token'))?.valid || !party?.id) ? {
         signIn: !describeToken(get('token'))?.valid,
         link: !party?.id,
       } : null,

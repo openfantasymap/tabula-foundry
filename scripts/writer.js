@@ -495,7 +495,7 @@ export class Writer {
     };
     const history = this.entries.slice(-HISTORY).reverse().map((e) => {
       const l = describeEntry(e, names, t, this.byId);
-      return l && { seq: e.seq, at: e.auth?.at || '', ...l, state: stateOf(e), to: (e.to || []).filter((x) => x.startsWith('seat:')).map((x) => names.seat(x.slice(5))).join(', ') };
+      return l && { seq: e.seq, at: e.auth?.at || '', ...l, state: stateOf(e), to: e.type === 'chat.message' ? (e.to || []).filter((x) => x.startsWith('seat:')).map((x) => names.seat(x.slice(5))).join(', ') : '' };
     }).filter(Boolean);
     return { proposals, history };
   }

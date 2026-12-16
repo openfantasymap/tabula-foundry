@@ -62,7 +62,8 @@ export function describeEntry(e, names, t, byId = null) {
     }
     case 'roll.result': {
       const r = b.roll || {};
-      return line('fa-solid fa-dice', `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, `${r.dice || ''} [${(r.results || []).join(', ')}]`);
+      const l = line('fa-solid fa-dice', `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, `${r.dice || ''} [${(r.results || []).join(', ')}]`);
+      return { ...l, who: b.seat ? names.seat(b.seat) : who };
     }
     case 'handout.send':
       return line(b.sealed ? 'fa-solid fa-envelope' : 'fa-solid fa-scroll', t(b.sealed ? 'Msg.HandoutSealed' : 'Msg.Handout', { name: b.title || '', to: seatsOf(e).map((s) => names.seat(s)).join(', ') }));
@@ -79,7 +80,7 @@ export function describeEntry(e, names, t, byId = null) {
       return line('fa-solid fa-circle-xmark', p?.from?.seat ? t('Msg.RefusedOf', { name: names.seat(p.from.seat) }) : t('Msg.Refused'), b.why);
     }
     case 'party.sync':
-      return line('fa-solid fa-people-group', t('Msg.AtTable', { names: (b.seats || []).map((s) => s.character?.name || s.user).join(', ') || t('Msg.NobodyYet') }));
+      return { ...line('fa-solid fa-people-group', ''), who: '', text: t('Msg.AtTable', { names: (b.seats || []).map((s) => s.character?.name || s.user).join(', ') || t('Msg.NobodyYet') }) };
     case 'character.patch': return line('fa-solid fa-pen', t('Msg.SheetUpdated') + to(b.character), b.reason);
     case 'time.advance':
       return line('fa-solid fa-hourglass-half', t('Msg.TimePasses', { what: (b.by || []).map((x) => `${x.n} ${x.unit}`).join(', ') }), b.reason);

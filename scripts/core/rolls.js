@@ -9,17 +9,21 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export function formulaFor(dice, number) {
   const d = dice || '1d20+';
   let m;
-  if ((m = /^pool:d(\d+)$/.exec(d))) return number > 0 ? `${Math.min(number, 12)}d${m[1]}` : `2d${m[1]}`;
+  // Foundry keeps the highest (or, with no dice, the lowest of two), so its card shows the value.
+  if ((m = /^pool:d(\d+)$/.exec(d))) return number > 0 ? `${Math.min(number, 12)}d${m[1]}kh` : `2d${m[1]}kl`;
   if ((m = /^(\d+)d(\d+)\+$/.exec(d))) return number ? `${m[1]}d${m[2]} ${number >= 0 ? '+' : '-'} ${Math.abs(number)}` : `${m[1]}d${m[2]}`;
   if ((m = /^(\d+)d(\d+)<=$/.exec(d))) return `${m[1]}d${m[2]}`;
   if (/^\d{1,2}d\d{1,3}$/.test(d)) return d;
   return '1d20';
 }
 
-/** The dice results of a Foundry roll (its dice terms' active results, in order). */
-export function resultsOf(roll) {
+/**
+ * The dice results of a Foundry roll, in order: the active ones, or with `all` every die rolled
+ * (a pool keeps one, but the table's reading needs them all).
+ */
+export function resultsOf(roll, { all = false } = {}) {
   const out = [];
-  for (const term of roll?.dice || []) for (const r of term.results || []) if (r.active !== false && Number.isInteger(r.result)) out.push(r.result);
+  for (const term of roll?.dice || []) for (const r of term.results || []) if ((all || r.active !== false) && !r.rerolled && Number.isInteger(r.result)) out.push(r.result);
   return out;
 }
 

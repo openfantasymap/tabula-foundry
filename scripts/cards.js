@@ -161,7 +161,7 @@ export async function rollFor(message, { actor, link }) {
   const formula = formulaFor(slot?.dice, number);
   const roll = new Roll(formula);
   await roll.evaluate();
-  const o = judge(slot?.dice, number, f.dc ?? undefined, resultsOf(roll), book?.rollOptions || {});
+  const o = judge(slot?.dice, number, f.dc ?? undefined, resultsOf(roll, { all: true }), book?.rollOptions || {});
   const label = f.label || slot?.label || f.slot;
   await roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
