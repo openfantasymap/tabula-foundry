@@ -52,6 +52,7 @@ export class Writer {
     this.chain = Promise.resolve();
     this.applying = new Set();
     this.listeners = new Set();
+    this.handoutsSent = new Map();
   }
 
   get party() { return get('party') || {}; }
@@ -369,7 +370,8 @@ export class Writer {
         if (e.body.request) await cards.refreshRequest(this, e.body.request);
         break;
       case 'handout.send':
-        if (on('handouts') && !local) await handouts.receive(this, e);
+        // This world's own too: its Foundry recipients get the journal entry, the GM's list shows it.
+        if (on('handouts')) await handouts.receive(this, e);
         break;
       case 'chat.message':
         if (on('chat') && !local) await cards.chat(this, e);
@@ -398,7 +400,10 @@ export class Writer {
     return this.send('roll.request', { check: { slot, ...(label ? { label } : {}) }, ...(seats?.length ? { seats } : {}), ...(Number.isInteger(dc) ? { dc } : {}), ...(text ? { text } : {}) }, { to: ['table'] });
   }
 
-  /** A handout: public to the table, or sealed for seats (and the master's devices). */
+  /**
+   * A handout: public to the table, or sealed for seats (and the master's devices). It comes back
+   * from the log, and announce() makes its journal entry for the Foundry players it is for.
+   */
   async sendHandout({ title, text, html, seats = null, id = null }) {
     const eid = id || newEntryId('x');
     if (!seats) return this.send('handout.send', { title, public: { text: text.slice(0, 20000) } }, { to: ['table'], id: eid });
@@ -407,11 +412,18 @@ export class Writer {
     const keysOf = (user) => st.keys[user] || [];
     const recipients = [{ to: 'master', keys: keysOf(st.master.user) }, ...seats.map((s) => ({ to: `seat:${s}`, keys: keysOf(st.seats.find((x) => x.seat === s)?.user) }))].filter((r) => r.keys.length);
     const draft = this.table.client.draft('handout.send', {}, { to: ['master', ...seats.map((s) => `seat:${s}`)], id: eid });
-    const { sealed } = await sealHandout(this.table.client.keys, draft.id, { title, text: text.slice(0, 20000), ...(html ? { html: html.slice(0, 60000) } : {}) }, recipients);
+    const content = { title, text: text.slice(0, 20000), ...(html ? { html: html.slice(0, 60000) } : {}) };
+    const { sealed } = await sealHandout(this.table.client.keys, draft.id, content, recipients);
     draft.body = { title, sealed };
+    // What it says, for this world's journal entry: the master's keys may not open it (none
+    // published yet). After a reload the entry is either made already or opened with the keys.
+    this.handoutsSent.set(draft.id, { content });
     if (!this.online) { this.keep(draft); return null; }
     return this.post(draft);
   }
+
+  /** A sealed handout this writer sent in this session, as open() gives it (else undefined). */
+  sentHandout(id) { return this.handoutsSent.get(id); }
 
   /** Opens a sealed handout with this browser's device keys (null when it is not sealed for them). */
   async open(e) {

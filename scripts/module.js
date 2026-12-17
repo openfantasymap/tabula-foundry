@@ -90,8 +90,7 @@ class Tabula {
       return { ...s, actorName: a?.name || '', img: a?.img || '', mine: !!a && !isGM && a.isOwner, holderLabel: s.holder ? L(s.holder === 'aotm' ? 'Tab.HeldByAotm' : 'Tab.HeldByFoundry') : '' };
     });
     const myRolls = (view.rolls || []).filter((r) => r.seats.some((s) => !r.answered.includes(s)));
-    const handoutsHere = game.journal.filter((j) => j.getFlag(MODULE, 'entry') && j.testUserPermission(game.user, 'OBSERVER')).slice(-12).reverse()
-      .map((j) => ({ id: j.id, name: j.name, sealed: !!j.getFlag(MODULE, 'sealed') }));
+    const handoutsHere = handouts.listFor(game.user);
     const gm = w && isGM ? w.gmView() : null;
     const book = bookFor(game.system.id);
     const names = w?.names();

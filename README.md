@@ -67,7 +67,7 @@ From then on:
 | an item or money passes from one linked actor to another | `resource.transfer` |
 | a roll on a linked actor (from its sheet, or the **Roll** button of a request) | `roll.result`, answering an open request |
 | **Ask a roll** (Table tab, or `/tabula ask` in chat) | `roll.request` to the seats chosen |
-| a journal entry shown to players (or **Send a handout**) | `handout.send`: public to everyone, sealed when shown to some players |
+| a journal entry shown to players (or **Send a handout**) | `handout.send`: public to the whole table only when shown to **All Players** (or sent to **Everyone**); otherwise sealed for the seats of the players it is shown or sent to |
 | **Advance time** | `time.advance` in the model's units (days, scores, missions…) |
 | the GM's chat (off by default) | `chat.message` |
 
@@ -77,8 +77,15 @@ From then on:
 | an AOTM player's roll | a chat card |
 | a roll request | a chat card with a **Roll** button for the player of each seat asked |
 | a player's request | **Pending** in the Table tab: **Accept** or **Refuse** |
-| a handout | a journal entry in the *Tabula* folder, visible only to the players it is for when sealed |
+| a handout, also one sent from Foundry | a journal entry in the *Tabula* folder, visible only to the players it is for when sealed, and listed in the Table tab |
 | a holding's report (OpenBastion…), time passing | the Table tab, and a short chat notice |
+
+**Who sees a shown journal entry.** Showing an entry or a page to chosen players (Foundry's
+*Show Players* dialog with players ticked, or `Journal.show` with `users`) seals it for the
+seats those players play, even when they are all of the world's Foundry players. Players who
+sit only on AOTM never get it. Only **All Players** makes it public to the whole table,
+AOTM seats included: the GM chose everyone. Without `force` or `users`, `Journal.show` goes to
+the players who may see the entry, sealed for their seats.
 
 **Switches.** Each direction can be turned off in the module settings:
 

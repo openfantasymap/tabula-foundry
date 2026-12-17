@@ -2,7 +2,7 @@
   "id": "tabula-foundry",
   "title": "Tabula for Foundry VTT",
   "description": "Makes a Foundry world a client of Tabula, the shared table protocol: the GM links the world to a party on a Lilienstern server, and Foundry players and players on AOTM's phone sheets share one table and one log — changes to characters, rolls and roll requests, handouts (sealed for one player), the calendar and holdings.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "authors": [
     {
       "name": "FantasyMaps [OpenHistoryMap team]",

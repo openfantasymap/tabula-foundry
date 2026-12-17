@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2
+
+- **Send a handout** to a seat played in Foundry now reaches that player. The module used to
+  skip handouts from its own world, so the player got no journal entry. Now each one becomes a
+  journal entry in the *Tabula* folder, just as a handout from AOTM does. Sealed handouts are
+  visible only to the players they are for. The GM's Handouts list shows them, and a reload
+  makes nothing twice.
+- A journal entry or page shown to chosen players is now sealed for their seats. Before, if those
+  players were all of the world's Foundry players, it went public to the whole table, AOTM
+  players included. Only **All Players** makes it public, AOTM seats included.
+
 ## 0.1.1 (first version)
 
 - The Table tab in the sidebar (Foundry 12 and 13). It shows:

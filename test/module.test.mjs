@@ -3,12 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { install, addActor } from './fake-foundry.mjs';
+import { install, addActor, addJournal } from './fake-foundry.mjs';
 import { electWriter } from '../scripts/core/election.js';
 import { bookFor, readSlots, diffSlots, planFor, pairTransfers, emptyPlan } from '../scripts/core/sheets.js';
 import { formulaFor, judge, freeRoll, freeOutcome, slotByLabel } from '../scripts/core/rolls.js';
 import { adapterFor } from '../scripts/systems/index.js';
 import { describeEntry } from '../scripts/core/describe.js';
+import { makeDeviceKeys, openHandout } from '../vendor/tabula/index.js';
 
 const fixture = (f) => JSON.parse(readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -134,8 +135,8 @@ test('history lines read well', () => {
 
 // ------------------------------------------------------------------ with the fake Foundry
 
-async function writerWith({ system = 'blades-in-the-dark', holder = 'foundry' } = {}) {
-  install({ system });
+async function writerWith({ system = 'blades-in-the-dark', holder = 'foundry', users } = {}) {
+  install({ system, ...(users ? { users } : {}) });
   const { registerSettings, set } = await import('../scripts/settings.js');
   registerSettings();
   const { Writer, worldTag } = await import('../scripts/writer.js');
@@ -152,7 +153,7 @@ async function writerWith({ system = 'blades-in-the-dark', holder = 'foundry' } 
   const entries = [];
   w.table = { client: { st: { rev: 0, seats: [{ seat: 's2', user: 'bo', character: { id: 'c2', name: 'Pell' } }], keys: {}, calendar: { now: { t: {} } }, master: { user: 'mira' } } }, o: { model: bookFor(system).model } };
   const add = (e) => { e.seq = entries.length + 1; entries.push(e); w.take(e); w.table.client.st.rev = e.seq; return e; };
-  return { w, actor, sent, add, worldTag };
+  return { w, actor, sent, add, worldTag, entries: () => entries };
 }
 
 const raise = (id, effects, extra = {}) => ({ id, type: 'event.raise', mode: 'commit', from: { role: 'master', user: 'mira' }, to: ['master', 'seat:s2'], body: { event: 'slot', target: { character: 'c2' }, effects }, ...extra });
@@ -222,4 +223,144 @@ test('Foundry → table: a status effect toggled by the module (no options to ma
   await sleep(1500);
   assert.equal(sent.length, 0);
   assert.ok(actor.toObject().effects.some((e) => e.statuses.includes('prone')));
+});
+
+// ------------------------------------------------------------------ handouts
+
+const MOD = 'tabula-foundry';
+const GM = { id: 'gm1', name: 'GM', isGM: true, active: true };
+const BO = { id: 'bo', name: 'Bo', isGM: false, active: true };
+
+/**
+ * A writer at a table with two seats: s2 played in Foundry by Bo (he owns the actor Pell, linked
+ * to it), s3 played only on AOTM (Ada: no Foundry user, no linked actor). Bo is every Foundry
+ * player in the world. The log is a list kept here: what the writer posts lands in it, as the
+ * server would put it, and the master's device keys are real (sealing and opening are).
+ */
+async function handoutTable() {
+  const t = await writerWith({ users: [GM, BO] });
+  const { w, actor, add } = t;
+  actor._data.ownership = { default: 0, bo: 3 };
+  const keys = await makeDeviceKeys('mira-fvtt', 'Foundry');
+  const st = w.table.client.st;
+  st.seats.push({ seat: 's3', user: 'ada', character: { id: 'c3', name: 'Ada' } });
+  st.keys = { mira: [keys.public] };
+  const client = {
+    st, keys,
+    draft: (type, body, opts = {}) => ({ id: opts.id, type, mode: 'commit', from: { role: 'master', user: 'mira' }, to: opts.to || ['table'], body }),
+  };
+  const table = { client, o: w.table.o, open: async (e) => openHandout(keys, e.id, e.body.sealed, keys.public) };
+  const { Writer } = await import('../scripts/writer.js');
+  const { set } = await import('../scripts/settings.js');
+  /** The writer as it is after a (re)load of the GM's client: the same log, nothing in memory. */
+  const writer = (prev) => {
+    const x = prev || new Writer();
+    x.status = { code: 'online' };
+    x.schedule = () => {};
+    x.table = table;
+    x.post = async (d) => add(structuredClone(d));
+    x.send = async (type, body, opts = {}) => x.post(client.draft(type, body, opts));
+    for (const e of t.entries()) x.take(e);
+    return x;
+  };
+  await set('processed', { party: 'p1', seq: 0 });
+  return { ...t, w: writer(w), writer, set };
+}
+
+test('Send a handout to a Foundry player\'s seat: his sealed journal entry, the GM\'s list; nothing twice after a reload', async () => {
+  const t = await handoutTable();
+  const { w } = t;
+  const handouts = await import('../scripts/handouts.js');
+  const toBo = await w.sendHandout({ title: 'The fence\'s ledger', text: 'Page 3: Pell owes 2 coin.', html: '<p>Page 3: Pell owes <b>2</b> coin.</p>', seats: ['s2'] });
+  const toAll = await w.sendHandout({ title: 'A city map', text: 'Doskvol, the docks.' });
+  const toAda = await w.sendHandout({ title: 'Ada\'s letter', text: 'For Ada only.', seats: ['s3'] });
+  assert.match(toBo.id, /^fvtt-testworld-/, 'sent from this world');
+  assert.deepEqual(toBo.to, ['master', 'seat:s2']);
+  assert.ok(toBo.body.sealed && !toBo.body.public, 'sealed in the log');
+  await w.announce();
+
+  const made = (e) => game.journal.filter((j) => j.getFlag(MOD, 'entry') === e.id);
+  const [jBo] = made(toBo);
+  assert.equal(made(toBo).length, 1, 'Bo\'s handout is a journal entry');
+  const tabula = game.folders.find((f) => f.getFlag(MOD, 'handouts'));
+  assert.equal(tabula.name, 'Tabula');
+  assert.equal(jBo.folder, tabula.id, 'in the Tabula folder');
+  assert.equal(jBo.name, 'The fence\'s ledger');
+  assert.equal(jBo.getFlag(MOD, 'sealed'), true);
+  assert.deepEqual(jBo.ownership, { default: 0, bo: 2 }, 'only Bo observes it (and the GM, as GM)');
+  assert.match(jBo.pages.contents[0].text.content, /Pell owes <b>2<\/b> coin/, 'what was sealed, as sent');
+  const [jAll] = made(toAll);
+  assert.equal(jAll.ownership.default, 2, 'a public handout: everyone');
+  const [jAda] = made(toAda);
+  assert.deepEqual(jAda.ownership, { default: 0 }, 'an AOTM-only seat: no Foundry player sees it');
+
+  // The Table tab's Handouts list.
+  assert.deepEqual([...handouts.listFor(GM)].map((h) => [h.name, h.sealed]), [['Ada\'s letter', true], ['A city map', false], ['The fence\'s ledger', true]], 'the GM sees all three');
+  assert.deepEqual([...handouts.listFor(BO)].map((h) => h.name), ['A city map', 'The fence\'s ledger'], 'Bo sees his and the public one');
+  // A chat notice for those who can open it: Bo's whispered to him and the GMs; none for Ada's.
+  const notices = ChatMessage.created.filter((m) => m.flags?.[MOD]?.notice);
+  assert.deepEqual(notices.map((m) => [m.flags[MOD].entry, m.whisper ? [...m.whisper].sort() : 'all']), [[`${toBo.id}#note`, ['bo', 'gm1']], [`${toAll.id}#note`, 'all']]);
+
+  // One more handout, and the GM reloads before the writer shows it: the new writer has nothing
+  // of it in memory, opens it with the GM's device keys; and starting over makes nothing twice.
+  const late = await w.sendHandout({ title: 'A second note', text: 'Meet at the bridge.', seats: ['s2'] });
+  await t.set('processed', { party: 'p1', seq: 0 });
+  const w2 = t.writer();
+  await w2.announce();
+  await w2.announce();
+  assert.equal(game.journal.length, 4, 'four handouts, four journal entries');
+  for (const e of [toBo, toAll, toAda, late]) assert.equal(made(e).length, 1, `${e.body.title} once`);
+  assert.match(made(late)[0].pages.contents[0].text.content, /Meet at the bridge/, 'opened with the device keys');
+  assert.equal(ChatMessage.created.filter((m) => m.flags?.[MOD]?.notice).length, 3, 'no notice twice');
+});
+
+test('a journal shown to some Foundry users is sealed for their seats, even when they are every Foundry player; only "all players" is public', async () => {
+  const t = await handoutTable();
+  const { w } = t;
+  const handouts = await import('../scripts/handouts.js');
+  const sentOut = [];
+  w.sendHandout = async (h) => { sentOut.push(h); return { id: `h-${sentOut.length}` }; };
+  const app = { writer: w, isWriter: () => true };
+  const note = addJournal({ name: 'A note under the door', pages: [{ name: 'A note under the door', type: 'text', text: { content: '<p>They know.</p>' } }] });
+  const last = () => sentOut[sentOut.length - 1];
+
+  // The bug: shown to Bo only (Foundry's Show dialog: force, users [Bo]), Bo being every player.
+  handouts.install(app);
+  await CONFIG.JournalEntry.collection.show(note, { force: true, users: ['bo'] });
+  await sleep(20);
+  assert.equal(sentOut.length, 1, 'Journal.show is wrapped: it goes to the table');
+  assert.deepEqual(last().seats, ['s2'], 'sealed for Bo\'s seat; not the table, not Ada');
+  assert.equal(last().text, 'They know.');
+  assert.match(last().html, /They know/);
+
+  // Users as documents, a GM among them: the same, the GM adds no seat.
+  await handouts.shown(app, note, { force: true, users: [BO, GM] });
+  assert.deepEqual(last().seats, ['s2']);
+  // Shown to the GM alone: no seat, nothing sent.
+  await handouts.shown(app, note, { force: true, users: ['gm1'] });
+  assert.equal(sentOut.length, 2);
+
+  // Without force, to those who may see it: nobody yet; then Bo, as an observer.
+  await handouts.shown(app, note, {});
+  assert.equal(sentOut.length, 2, 'nobody can see it: nothing sent');
+  note._data.ownership.bo = 2;
+  await handouts.shown(app, note, {});
+  assert.deepEqual(last().seats, ['s2'], 'the observers\' seats, sealed (not chosen as everyone)');
+
+  // A page shown to Bo: that page, sealed for him.
+  const page = note.pages.contents[0];
+  await handouts.shown(app, page, { force: true, users: ['bo'] });
+  assert.deepEqual(last().seats, ['s2']);
+
+  // "All players" (force, no users): the GM chose everyone, so the whole table, AOTM seats too.
+  await handouts.shown(app, note, { force: true, users: [] });
+  assert.equal(last().seats, undefined, 'public: to the table');
+  assert.equal(last().title, 'A note under the door');
+  assert.equal(sentOut.filter((h) => !h.seats).length, 1, 'only the "all players" show went public');
+  assert.ok(sentOut.every((h) => !(h.seats || []).includes('s3')), 'Ada\'s AOTM-only seat never got a page shown to Foundry users');
+
+  // A handout that came from the table is not sent back when shown.
+  const back = addJournal({ name: 'From AOTM', flags: { [MOD]: { entry: 'aotm-1' } } });
+  await handouts.shown(app, back, { force: true, users: [] });
+  assert.equal(sentOut.length, 5);
 });

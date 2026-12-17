@@ -1,6 +1,7 @@
 // A minimal fake of the Foundry client API the module touches: game (settings, users, actors,
-// i18n, world, system), Hooks, ui, foundry.utils, Actor with update and embedded items and
-// status effects, ChatMessage. Enough to run the module's logic in Node.
+// journal, folders, i18n, world, system), Hooks, ui, foundry.utils, CONST, Actor with update and
+// embedded items and status effects, JournalEntry and Folder, Journal.show, ChatMessage, and a
+// bare document.createElement. Enough to run the module's logic in Node.
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 
 export function getProperty(o, path) { return String(path).split('.').reduce((a, k) => (a === null || a === undefined ? undefined : a[k]), o); }
@@ -25,6 +26,17 @@ export class FakeHooks {
 let ids = 0;
 const newId = () => `id${String(++ids).padStart(14, '0')}`;
 
+const LEVELS = { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 };
+
+/** Foundry's rule: a GM can do anything; else the user's own level, or the default. */
+function permitted(ownership, user, level) {
+  if (!user) return false;
+  if (user.isGM) return true;
+  const own = ownership || {};
+  const has = own[user.id] ?? own.default ?? LEVELS.NONE;
+  return has >= (typeof level === 'number' ? level : LEVELS[level]);
+}
+
 export class FakeActor {
   constructor(data) {
     this._data = clone({ effects: [], items: [], flags: {}, ...data });
@@ -37,7 +49,8 @@ export class FakeActor {
   toObject() { return clone(this._data); }
   getFlag(scope, key) { return this._data.flags?.[scope]?.[key]; }
   async setFlag(scope, key, v) { ((this._data.flags ||= {})[scope] ||= {})[key] = clone(v); }
-  testUserPermission() { return true; }
+  /** Without `ownership` in its data an actor is everyone's (the older tests); with it, Foundry's rule. */
+  testUserPermission(user, level) { return this._data.ownership ? permitted(this._data.ownership, user, level) : true; }
   get isOwner() { return true; }
   async update(changes, options = {}) {
     for (const [k, v] of Object.entries(changes)) setProperty(this._data, k, clone(v));
@@ -82,6 +95,37 @@ export class FakeActor {
   }
 }
 
+class FakeFolder {
+  constructor(data) { this._data = clone({ flags: {}, ...data }); this._data._id ||= newId(); }
+  get id() { return this._data._id; }
+  get name() { return this._data.name; }
+  get type() { return this._data.type; }
+  getFlag(scope, key) { return this._data.flags?.[scope]?.[key]; }
+  static async create(data) { const f = new FakeFolder(data); globalThis.game.folders.push(f); return f; }
+}
+
+export class FakeJournalEntry {
+  constructor(data) {
+    this._data = clone({ flags: {}, ownership: { default: LEVELS.NONE }, pages: [], ...data });
+    this._data._id ||= newId();
+    this.pages = { contents: this._data.pages.map((p) => ({ _id: newId(), ...p, documentName: 'JournalEntryPage', parent: this })) };
+  }
+  get id() { return this._data._id; }
+  get uuid() { return `JournalEntry.${this.id}`; }
+  get name() { return this._data.name; }
+  get folder() { return this._data.folder; }
+  get ownership() { return this._data.ownership; }
+  get documentName() { return 'JournalEntry'; }
+  getFlag(scope, key) { return this._data.flags?.[scope]?.[key]; }
+  testUserPermission(user, level) { return permitted(this._data.ownership, user, level); }
+  static async create(data) {
+    const j = new FakeJournalEntry(data);
+    globalThis.game.journal.push(j);
+    globalThis.Hooks.callAll('createJournalEntry', j, {}, globalThis.game.user.id);
+    return j;
+  }
+}
+
 class Collection extends Array {
   get(id) { return this.find((x) => x.id === id); }
   getName(n) { return this.find((x) => x.name === n); }
@@ -102,6 +146,7 @@ export function install({ system = 'blades-in-the-dark', users = [{ id: 'gm1', n
     actors: new Collection(),
     messages: new Collection(),
     journal: new Collection(),
+    folders: new Collection(),
     world: { id: 'test-world', title: 'Test world' },
     system: { id: system, title: system },
     release: { generation: 13 },
@@ -113,7 +158,21 @@ export function install({ system = 'blades-in-the-dark', users = [{ id: 'gm1', n
   globalThis.foundry = { utils: { getProperty, setProperty } };
   globalThis.Actor = FakeActor;
   globalThis.ChatMessage = { created: [], create: async (d) => { globalThis.ChatMessage.created.push(d); return d; } };
+  globalThis.CONST = { DOCUMENT_OWNERSHIP_LEVELS: { ...LEVELS } };
+  globalThis.JournalEntry = FakeJournalEntry;
+  globalThis.Folder = FakeFolder;
+  // Journal.show: records what Foundry was asked to show, to whom.
+  const shows = [];
+  globalThis.CONFIG = { JournalEntry: { collection: { shows, show: async (doc, options = {}) => { shows.push({ doc, options }); return doc; } } } };
+  // Enough of the DOM for reading the text of a page's HTML.
+  globalThis.document = { createElement: () => { const el = { html: '' }; Object.defineProperty(el, 'innerHTML', { get: () => el.html, set: (v) => { el.html = String(v); } }); Object.defineProperty(el, 'textContent', { get: () => el.html.replace(/<[^>]*>/g, ' ').replace(/[ \t]+/g, ' ').trim() }); return el; } };
   return { settings, game: g };
+}
+
+export function addJournal(data) {
+  const j = new FakeJournalEntry(data);
+  globalThis.game.journal.push(j);
+  return j;
 }
 
 export function addActor(data) {
