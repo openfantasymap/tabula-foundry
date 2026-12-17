@@ -1,10 +1,6 @@
 # Changelog
 
-## 0.1.1
-
-- The module's id is now `tabula-foundry`, the same as its package on foundryvtt.com (it was `tabula`). Its folder, settings, socket channel and flags follow the id: a world that used 0.1.0 enables the module again under the new name and links its party and actors again.
-
-## 0.1.0 (first version)
+## 0.1.1 (first version)
 
 - The Table tab in the sidebar (Foundry 12 and 13). It shows:
   - the connection;
