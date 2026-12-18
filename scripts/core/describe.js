@@ -84,7 +84,11 @@ export function describeEntry(e, names, t, byId = null) {
     case 'character.patch': return line('fa-solid fa-pen', t('Msg.SheetUpdated') + to(b.character), b.reason);
     case 'time.advance':
       return line('fa-solid fa-hourglass-half', t('Msg.TimePasses', { what: (b.by || []).map((x) => `${x.n} ${x.unit}`).join(', ') }), b.reason);
-    case 'holding.report': return line('fa-solid fa-chess-rook', t('Msg.HoldingReport', { name: b.holding, tick: b.tick }));
+    case 'holding.report': return line('fa-solid fa-chess-rook', t('Msg.HoldingReport', { name: names.holding ? names.holding(b.holding) : b.holding, tick: b.tick }), (b.notes || []).slice(-3).join(' · '));
+    case 'holding.order': {
+      const what = `${names.holding ? names.holding(b.holding) : b.holding}: ${names.order ? names.order(b) : b.order?.op}`;
+      return line('fa-solid fa-chess-rook', e.mode === 'propose' ? t('Msg.Asks', { what }) : t('Msg.HoldingOrder', { what }));
+    }
     case 'holding.attach': return line('fa-solid fa-chess-rook', t('Msg.HoldingAttached', { name: b.holding?.name || b.holding?.id }));
     case 'downtime.declare': return line('fa-solid fa-mug-hot', t(e.mode === 'propose' ? 'Msg.DeclareAsk' : 'Msg.Declare', { what: b.label || b.activity }), b.text);
     case 'downtime.resolve': return line('fa-solid fa-mug-hot', t('Msg.Resolved', { what: b.outcome || '' }), b.text);

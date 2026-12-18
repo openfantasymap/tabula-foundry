@@ -8,6 +8,7 @@ export const DEFAULTS = {
   issuer: 'https://auth.fantasymaps.org',
   // AOTM's application at the identity provider: Lilienstern accepts its tokens.
   clientId: '336784454796257311',
+  openbastion: 'https://www.fantasymaps.org/openbastion/',
 };
 
 /** The switches: one per direction (the GM turns each off in the module settings). */
@@ -25,6 +26,8 @@ export function registerSettings(onChange) {
   for (const s of SWITCHES) world(s, Boolean, s !== 'chat', true);
   world('issuer', String, DEFAULTS.issuer, true);
   world('clientId', String, DEFAULTS.clientId, true);
+  // OpenBastion's page, for "Open in OpenBastion" (its ?party= link opens the table there).
+  world('openbastion', String, DEFAULTS.openbastion, true);
   // The linked party: { id, name, model, ruleset }; the actors: { [actorId]: { seat, character, holder } }.
   world('party', Object, {});
   world('links', Object, {});
@@ -32,6 +35,8 @@ export function registerSettings(onChange) {
   world('processed', Object, {});
   // Foundry players' changes to values the GM decides, held for the GM (AOTM-held sheets).
   world('requests', Array, []);
+  // Foundry players' orders to a bastion, held for the GM: [{ id, user, holding, order, by, at }].
+  world('orders', Array, []);
   // The table as the writer last saw it, for every client's Table tab (no secrets: see view.js).
   world('view', Object, {});
 
@@ -43,5 +48,17 @@ export function registerSettings(onChange) {
 }
 
 export const get = (key) => game.settings.get(MODULE, key);
+
+/**
+ * The sign-in application's id, as a string. An id of 18 digits saved as a number (a world where
+ * the setting was once stored that way) has lost its last digits: the default's is taken back.
+ */
+export function clientId() {
+  const v = String(get('clientId') ?? '').trim();
+  if (!v) return DEFAULTS.clientId;
+  // "336784454796257300": the default, once a number (JavaScript keeps 15 to 17 digits).
+  if (/^\d{16,}$/.test(v) && v !== DEFAULTS.clientId && Number(v) === Number(DEFAULTS.clientId)) return DEFAULTS.clientId;
+  return v;
+}
 export const set = (key, value) => game.settings.set(MODULE, key, value);
 export const on = (key) => !!game.settings.get(MODULE, key);

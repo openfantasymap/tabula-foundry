@@ -5,12 +5,15 @@
 // to the table for the whole world. Players' clients reach it through Foundry itself: their
 // rolls and changes are chat messages and document updates the writer sees, and the module's
 // socket channel carries who among the GMs is signed in.
-import { registerSettings, MODULE, CHANNEL, get, set, on, SWITCHES } from './settings.js';
+import { registerSettings, MODULE, CHANNEL, get, set, on, SWITCHES, clientId } from './settings.js';
 import { electWriter } from './core/election.js';
 import { Writer } from './writer.js';
 import { ActorWatch } from './actors.js';
 import { registerTab, rerender, retryIn } from './sidebar.js';
-import { describeToken } from './auth.js';
+import { describeToken, timeLeft, currentToken, WARN_AHEAD } from './auth.js';
+import { openBastion, BASTION_TEMPLATE } from './window.js';
+import { floorPlans } from './bastion.js';
+import { usersOfSeat } from './cards.js';
 import { describeEntry } from './core/describe.js';
 import { bookFor } from './core/sheets.js';
 import * as cards from './cards.js';
@@ -69,6 +72,94 @@ class Tabula {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'gm') { this.signedIn[m.user] = !!m.signedIn; this.elect(); }
     if (m.t === 'who') this.announce();
+    if (m.t === 'bastion-order' && this.isWriter()) this.holdOrder(m).catch((e) => console.warn('tabula: a player\'s order', e));
+  }
+
+  // ------------------------------------------------------------------ bastions
+
+  /** The seat a Foundry user plays (through a linked actor they own), with its character. */
+  seatOfUser(userId) {
+    const view = get('view') || {};
+    return (view.seats || []).find((s) => s.character && usersOfSeat(s.seat).some((u) => u.id === userId)) || null;
+  }
+
+  /** (A player) an order for a facility of their character: to the writer, which holds it for the GM. */
+  proposeOrder(holding, order) {
+    game.socket.emit(CHANNEL, { t: 'bastion-order', user: game.user.id, holding, order });
+  }
+
+  /**
+   * (The writer) a player's order: kept for the GM's Accept or Refuse when the facility is their
+   * character's and the order would run; else the player is told why.
+   */
+  async holdOrder({ user, holding, order }) {
+    const u = game.users.get(user);
+    const seat = this.seatOfUser(user);
+    const b = this.writer?.bastions.get(holding);
+    const f = b?.state?.facilities[order?.fid];
+    const tell = (why) => ChatMessage.create({ content: `<div class="tabula-card"><header class="tabula-card-head"><i class="fa-solid fa-chess-rook"></i> ${L('Bastion.Title')}</header><p>${why}</p></div>`, whisper: [user], speaker: { alias: 'Tabula' }, flags: { [MODULE]: { notice: true } } });
+    if (!u || u.isGM || !seat || !f || order.op !== 'order') return;
+    if (f.owner !== seat.character) { await tell(L('Bastion.NotYours')); return; }
+    const t = this.writer.bastions.trial(holding, order, seat.character);
+    if (!t.ok) { await tell(L('Bastion.WouldNotRun', { why: t.why })); return; }
+    const list = (get('orders') || []).filter((x) => !(x.user === user && x.holding === holding && x.order.fid === order.fid));
+    list.push({ id: `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, user, userName: u.name, seat: seat.seat, by: seat.character, holding, order, at: new Date().toISOString() });
+    await set('orders', list.slice(-50));
+    ui.notifications.info(L('Bastion.OrderHeld', { who: u.name }));
+  }
+
+  /** (The GM) accepts or refuses a player's held order. */
+  async decideOrder(id, yes) {
+    const list = get('orders') || [];
+    const o = list.find((x) => x.id === id);
+    if (!o) return;
+    if (yes) await this.writer.orderBastion(o.holding, o.order, o.by);
+    else await ChatMessage.create({ content: `<div class="tabula-card"><header class="tabula-card-head"><i class="fa-solid fa-chess-rook"></i> ${L('Bastion.Title')}</header><p>${L('Bastion.OrderRefused')}</p></div>`, whisper: [o.user], speaker: { alias: 'Tabula' }, flags: { [MODULE]: { notice: true } } });
+    await set('orders', list.filter((x) => x.id !== id));
+  }
+
+  /** What the Bastion window shows for holding `id` (else the first bastion), on this client. */
+  bastionContext(id) {
+    const view = get('view') || {};
+    const all = view.bastions || [];
+    const b = all.find((x) => x.id === id) || all[0] || null;
+    const isGM = game.user.isGM;
+    const can = isGM && !!this.writer && this.writer.status.code === 'online';
+    const mySeat = isGM ? null : this.seatOfUser(game.user.id);
+    const held = (get('orders') || []).filter((o) => b && o.holding === b.id && (isGM || o.user === game.user.id));
+    const words = this.writer?.bastions;
+    return {
+      isGM, can, none: !b, picks: all.length > 1 ? all.map((x) => ({ id: x.id, name: x.name, on: x.id === b?.id })) : [],
+      b: b && {
+        ...b,
+        typeLabel: L(b.type === 'lair' ? 'Bastion.Lair' : 'Bastion.Bastion'),
+        siteLabel: L(b.site === 'building' ? 'Bastion.OneBuilding' : 'Bastion.Countryside'),
+        facilities: b.facilities.map((f) => ({ ...f, mine: !!mySeat && f.owner === mySeat.character, canOrder: f.orders.length > 0 && f.status !== 'building' })),
+        plans: floorPlans(b, game.i18n.lang === 'it' ? 'it' : 'en'),
+      },
+      held: held.map((o) => ({ ...o, text: words?.orderText(o.holding, o.order) || o.order.order || o.order.op })),
+    };
+  }
+
+  /** Warns the GM before the sign-in ends (and refreshes it first, when a refresh token is kept). */
+  async watchToken() {
+    if (!game.user.isGM) return;
+    const t = get('token');
+    const left = timeLeft(t);
+    if (left === null || left === Infinity) return;
+    if (get('refresh') && left < WARN_AHEAD) {
+      const before = t;
+      await currentToken({ issuer: get('issuer'), clientId: clientId() });
+      if (get('token') !== before) { this.warned = null; return; }
+    }
+    const mins = Math.max(0, Math.round(left / 60_000));
+    if (left <= 0) {
+      if (this.warned !== 'ended') { this.warned = 'ended'; ui.notifications.warn(L('SignIn.Ended'), { permanent: true }); rerender(); }
+    } else if (left < WARN_AHEAD && this.warned !== t) {
+      this.warned = t;
+      ui.notifications.warn(L('SignIn.EndsSoon', { n: mins }));
+      rerender();
+    }
   }
 
   // ------------------------------------------------------------------ the tab
@@ -94,6 +185,9 @@ class Tabula {
     const gm = w && isGM ? w.gmView() : null;
     const book = bookFor(game.system.id);
     const names = w?.names();
+    const left = isGM ? timeLeft(get('token')) : null;
+    const orders = isGM ? (get('orders') || []).map((o) => ({ ...o, text: this.writer?.bastions.orderText(o.holding, o.order) || o.order.order || o.order.op })) : [];
+    const bastions = (view.bastions || []).map((b) => ({ ...b, typeLabel: L(b.type === 'lair' ? 'Bastion.Lair' : 'Bastion.Bastion'), siteLabel: L(b.site === 'building' ? 'Bastion.OneBuilding' : 'Bastion.Countryside'), canScore: isGM && !!w && status.code === 'online' && !!b.crew }));
     const requests = isGM ? (get('requests') || []).map((r) => ({ ...r, text: r.effects.map((x) => (names ? describeEntry({ type: 'event.raise', mode: 'propose', body: { effects: [x] }, from: {} }, names, (k, d) => L(k, d))?.text : '')).join(', ') })) : [];
     const online = status.code === 'online';
     const switches = SWITCHES.map((k) => ({ key: k, on: on(k), label: L(`Settings.${k}.Name`) }));
@@ -110,11 +204,14 @@ class Tabula {
       tracks: view.tracks || [],
       clocks: view.clocks || [],
       holdings: view.holdings || [],
+      bastions,
+      orders,
+      tokenEnds: left !== null && left !== Infinity && left < WARN_AHEAD ? (left > 0 ? L('SignIn.EndsIn', { n: Math.max(1, Math.round(left / 60_000)) }) : L('SignIn.Ended')) : '',
       rolls: myRolls,
       handouts: handoutsHere,
       proposals: gm?.proposals || [],
       requests,
-      pendingCount: (gm?.proposals?.length || 0) + requests.length + myRolls.length,
+      pendingCount: (gm?.proposals?.length || 0) + requests.length + orders.length + myRolls.length,
       history: gm?.history?.length ? gm.history : view.history || [],
       outbox: view.outbox || 0,
       noSystem: !book,
@@ -146,7 +243,12 @@ class Tabula {
           case 'refuse-request': return this.watch.decide(data.id, false);
           case 'open-handout': return game.journal.get(data.id)?.sheet.render(true);
           case 'open-actor': return game.actors.get(data.id)?.sheet.render(true);
-          case 'settings': return game.settings.sheet?.render(true) ?? new SettingsConfig().render(true);
+          case 'bastion': return openBastion(this, data.id || null);
+          case 'bastion-order': return dialogs.orderBastion(this, data.holding, data.fid);
+          case 'bastion-score': return dialogs.scoreHappened(this, data.holding);
+          case 'accept-order': return this.decideOrder(data.id, true);
+          case 'refuse-order': return this.decideOrder(data.id, false);
+          case 'settings': return openSettings();
           default: return undefined;
         }
       } catch (e) {
@@ -159,7 +261,16 @@ class Tabula {
   }
 }
 
+/** Foundry's settings window (v13: foundry.applications.settings.SettingsConfig; v12: the global). */
+function openSettings() {
+  const sheet = game.settings.sheet;
+  if (sheet) return sheet.render(true);
+  const C = foundry.applications?.settings?.SettingsConfig ?? globalThis.SettingsConfig;
+  return C ? new C().render(true) : undefined;
+}
+
 const app = new Tabula();
+export { Tabula };
 
 Hooks.once('init', () => {
   registerSettings((key) => {
@@ -168,8 +279,13 @@ Hooks.once('init', () => {
     rerender();
   });
   registerTab(app);
+  // Roll buttons on request cards: from init, so the cards Foundry draws while loading (before
+  // ready: a player who joins after the request) get theirs too.
+  const decorate = (m, html) => { try { cards.decorate(m, html); } catch (e) { console.warn('tabula: a card', e); } };
+  if (Number(game.release?.generation ?? 12) >= 13) Hooks.on('renderChatMessageHTML', decorate);
+  else Hooks.on('renderChatMessage', decorate);
   const load = foundry.applications?.handlebars?.loadTemplates ?? globalThis.loadTemplates;
-  load([`modules/${MODULE}/templates/table.hbs`]);
+  load([`modules/${MODULE}/templates/table.hbs`, BASTION_TEMPLATE]);
 });
 
 Hooks.once('ready', () => {
@@ -181,9 +297,6 @@ Hooks.once('ready', () => {
   handouts.install(app);
   Hooks.on('userConnected', () => setTimeout(() => app.elect(), 200));
   Hooks.on('createChatMessage', (m) => { if (app.isWriter() && app.writer?.pid) cards.onMessage(app.writer, m).catch((e) => console.warn('tabula: a chat message', e)); });
-  const decorate = (m, html) => cards.decorate(m, html);
-  if (Number(game.release?.generation ?? 12) >= 13) Hooks.on('renderChatMessageHTML', decorate);
-  else Hooks.on('renderChatMessage', decorate);
   Hooks.on('updateJournalEntry', () => rerender());
   Hooks.on('createJournalEntry', () => rerender());
   // /tabula ask | time | link | actors | sign-in: the GM's dialogs from the chat box.
@@ -198,4 +311,6 @@ Hooks.once('ready', () => {
   });
   game.modules.get(MODULE).api = { app, get writer() { return app.writer; }, dialogs };
   setInterval(() => { if (app.writer?.status.code === 'offline') rerender(); }, 1000);
+  setInterval(() => app.watchToken().catch(() => {}), 60_000);
+  app.watchToken().catch(() => {});
 });

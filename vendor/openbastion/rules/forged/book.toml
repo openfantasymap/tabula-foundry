@@ -1,0 +1,314 @@
+# Crew and Lair (Forged in the Dark): the lair as a bastion system.
+#
+# The lair is one building: its rooms are the crew's lair upgrades, built with upgrade boxes (the
+# SRD's crew upgrades), and a few claims the crew may run from its own rooms. A room needs 9
+# squares (one upgrade) or 16 (a second upgrade of the same kind). Drawing and raising rooms is
+# free: the cost is in upgrade boxes. In the countryside site, the hex tiles are the blocks round
+# the lair and the cellars its rooms: every room may stand anywhere.
+
+[system]
+name = "Crew and Lair (Forged in the Dark)"
+name_it = "Banda e covo (Forged in the Dark)"
+space_unit = "squares"
+space_unit_it = "quadretti"
+start_level = 0
+source = "The Blades in the Dark SRD’s crew upgrades, in our own words"
+space_squares = 1
+
+[[category]]
+id = "lair"
+name = "The lair"
+name_it = "Il covo"
+text = "Where the crew meets: it comes with the crew."
+text_it = "Dove si riunisce la banda: arriva con la banda."
+counts = false
+acquire = "grant"
+enlarge = false
+
+[[category]]
+id = "upgrade"
+name = "Lair upgrade"
+name_it = "Miglioria del covo"
+text = "One upgrade box."
+text_it = "Una casella di miglioria."
+counts = false
+acquire = "build"
+enlarge = false
+
+[[category]]
+id = "upgrade2"
+name = "Lair upgrade (two steps)"
+name_it = "Miglioria del covo (due passi)"
+text = "One upgrade box, and a second one to enlarge it (the room grows to 16 squares)."
+text_it = "Una casella di miglioria, e una seconda per ampliarla (la stanza cresce a 16 quadretti)."
+counts = false
+acquire = "build"
+enlarge = true
+
+[[category]]
+id = "venue"
+name = "A claim run from the lair"
+name_it = "Una rivendicazione gestita dal covo"
+text = "Only while the crew holds the claim; free. A claim run from home cannot be taken by a show of force, but a raid can damage its room (no benefit until it is mended)."
+text_it = "Solo finché la banda tiene la rivendicazione; gratis. Una rivendicazione gestita da casa non può essere presa con una dimostrazione di forza, ma un’incursione può danneggiarne la stanza (niente beneficio finché non è riparata)."
+counts = false
+acquire = "grant"
+enlarge = false
+
+[[size]]
+id = "one"
+name = "One upgrade"
+name_it = "Una miglioria"
+space = 9
+build = { "Crew.Upgrade" = 1, days = 0 }
+enlarge = { days = 0 }
+
+[[size]]
+id = "two"
+name = "Second upgrade"
+name_it = "Seconda miglioria"
+space = 16
+build = { "Crew.Upgrade" = 2, days = 0 }
+enlarge = { "Crew.Upgrade" = 1, days = 0 }
+
+[[facility]]
+id = "lair"
+name = "The lair"
+name_it = "Il covo"
+text = "The crew’s hideout: a modest or abandoned place at Tier 0. The crew meets, plans and counts its coin here."
+text_it = "Il nascondiglio della banda: un posto modesto o abbandonato al Rango 0. Qui la banda si riunisce, pianifica e conta le monete."
+category = "lair"
+size = "one"
+hirelings = 0
+start = true
+furnish = "hideout"
+where = "either"
+seat = ["any"]
+
+[[facility]]
+id = "quarters"
+name = "Quarters"
+name_it = "Alloggi"
+text = "The crew lives here. Without quarters each scoundrel sleeps elsewhere, and is easier to find. In a raid the crew is at home: +1 die to defend."
+text_it = "La banda vive qui. Senza alloggi ogni canaglia dorme altrove, ed è più facile trovarla. In un’incursione la banda è in casa: +1 dado per difendersi."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "quarters"
+where = "either"
+seat = ["any"]
+[facility.crew]
+quarters = 1
+
+[[facility]]
+id = "workshop"
+name = "Workshop"
+name_it = "Officina"
+text = "Tools for tinkering and alchemy, and a small library of books, documents and maps: long-term projects can be worked on without leaving the lair."
+text_it = "Attrezzi per armeggiare e per l’alchimia, e una piccola biblioteca di libri, documenti e mappe: i progetti a lungo termine si portano avanti senza lasciare il covo."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "workshop"
+where = "either"
+seat = ["any"]
+[facility.crew]
+
+[[facility]]
+id = "vault"
+name = "Vault"
+name_it = "Caveau"
+text = "The crew keeps 8 coin here instead of 4; enlarged (a second upgrade), 16. Part of it can serve as a cell. In a raid, half the coin taken stays behind."
+text_it = "La banda tiene qui 8 monete invece di 4; ampliato (seconda miglioria), 16. Una parte può servire da cella. In un’incursione, metà delle monete prese resta."
+category = "upgrade2"
+size = "one"
+hirelings = 0
+furnish = "vault"
+where = "either"
+seat = ["any"]
+[facility.crew]
+vault = [8, 16]
+
+[[facility]]
+id = "alarms"
+name = "Locks and alarms"
+name_it = "Serrature e allarmi"
+text = "Locks, alarms and traps against intruders: +1 die to defend the lair. Enlarged (a second upgrade), wards against spirits too: +2 dice."
+text_it = "Serrature, allarmi e trappole contro gli intrusi: +1 dado per difendere il covo. Ampliato (seconda miglioria), anche protezioni contro gli spiriti: +2 dadi."
+category = "upgrade2"
+size = "one"
+hirelings = 0
+furnish = "watch"
+where = "either"
+seat = ["any"]
+[facility.crew]
+secure = [1, 2]
+
+[[facility]]
+id = "hidden-entrance"
+name = "Hidden entrance"
+name_it = "Ingresso nascosto"
+text = "The lair’s way in is secret and disguised: raiders roll a die fewer. If it is found, moving the lair takes two downtime activities and coin equal to the Tier."
+text_it = "L’accesso al covo è segreto e camuffato: i predoni tirano un dado in meno. Se viene scoperto, spostare il covo richiede due attività di pausa e monete pari al Rango."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "hidden"
+where = "either"
+seat = ["any"]
+[facility.crew]
+hidden = 1
+
+[[facility]]
+id = "study"
+name = "Study (insight training)"
+name_it = "Studio (allenamento di intuito)"
+text = "Training insight here marks 2 xp instead of 1."
+text_it = "Allenare l’intuito qui segna 2 PE invece di 1."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "library"
+where = "either"
+seat = ["any"]
+[facility.crew]
+train = "insight"
+
+[[facility]]
+id = "sparring-room"
+name = "Sparring room (prowess training)"
+name_it = "Sala d’armi (allenamento di prestanza)"
+text = "Training prowess here marks 2 xp instead of 1."
+text_it = "Allenare la prestanza qui segna 2 PE invece di 1."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "training"
+where = "either"
+seat = ["any"]
+[facility.crew]
+train = "prowess"
+
+[[facility]]
+id = "quiet-room"
+name = "Quiet room (resolve training)"
+name_it = "Stanza del silenzio (allenamento di risolutezza)"
+text = "Training resolve here marks 2 xp instead of 1."
+text_it = "Allenare la risolutezza qui segna 2 PE invece di 1."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "chapel"
+where = "either"
+seat = ["any"]
+[facility.crew]
+train = "resolve"
+
+[[facility]]
+id = "practice-room"
+name = "Practice room (playbook training)"
+name_it = "Stanza delle prove (allenamento del libretto)"
+text = "Training the playbook’s own track here marks 2 xp instead of 1."
+text_it = "Allenare la traccia del proprio libretto qui segna 2 PE invece di 1."
+category = "upgrade"
+size = "one"
+hirelings = 0
+furnish = "workshop"
+where = "either"
+seat = ["any"]
+[facility.crew]
+train = "playbook"
+
+[[facility]]
+id = "carriage-house"
+name = "Carriage house"
+name_it = "Rimessa delle carrozze"
+text = "A carriage, the animals to pull it and a stable. Enlarged (a second upgrade): an armoured carriage and swifter animals."
+text_it = "Una carrozza, gli animali per tirarla e una stalla. Ampliata (seconda miglioria): una carrozza corazzata e animali più veloci."
+category = "upgrade2"
+size = "one"
+hirelings = 0
+furnish = "stable"
+where = "either"
+seat = ["any"]
+[facility.crew]
+
+[[facility]]
+id = "boat-house"
+name = "Boat house"
+name_it = "Rimessa delle barche"
+text = "A boat, a dock on a waterway and a shed for its gear. Enlarged (a second upgrade): armour on the boat and more room for cargo."
+text_it = "Una barca, un attracco su un canale e una baracca per l’attrezzatura. Ampliata (seconda miglioria): la barca corazzata e più spazio per il carico."
+category = "upgrade2"
+size = "one"
+hirelings = 0
+furnish = "dock"
+where = "either"
+seat = ["any"]
+[facility.crew]
+
+[[facility]]
+id = "gambling-den"
+name = "Gambling den"
+name_it = "Bisca"
+text = "The vice den claim, run from the lair: cards, dice and drink. Needs the claim."
+text_it = "La rivendicazione della casa del vizio, gestita dal covo: carte, dadi e alcol. Richiede la rivendicazione."
+category = "venue"
+size = "one"
+hirelings = 0
+furnish = "gambling"
+where = "either"
+seat = ["any"]
+[facility.crew]
+claim = "vice-den"
+
+[[facility]]
+id = "fighting-pit"
+name = "Fighting pit"
+name_it = "Fossa dei combattimenti"
+text = "The fighting pits claim, run from the lair: a sunken ring and benches round it. Needs the claim."
+text_it = "La rivendicazione della fossa dei combattimenti, gestita dal covo: un ring incassato e panche intorno. Richiede la rivendicazione."
+category = "venue"
+size = "one"
+hirelings = 0
+furnish = "pit"
+where = "either"
+seat = ["any"]
+[facility.crew]
+claim = "fighting-pits"
+
+[[facility]]
+id = "infirmary"
+name = "Infirmary"
+name_it = "Infermeria"
+text = "The infirmary claim, run from the lair: beds for a long recovery. Needs the claim."
+text_it = "La rivendicazione dell’infermeria, gestita dal covo: letti per una lunga convalescenza. Richiede la rivendicazione."
+category = "venue"
+size = "one"
+hirelings = 0
+furnish = "infirmary"
+where = "either"
+seat = ["any"]
+[facility.crew]
+claim = "infirmary"
+
+[[facility]]
+id = "fence-room"
+name = "Fence’s back room"
+name_it = "Retrobottega del ricettatore"
+text = "The loyal fence claim, run from the lair: scales, ledgers and locked shelves. Needs the claim."
+text_it = "La rivendicazione del ricettatore fidato, gestita dal covo: bilance, registri e scaffali chiusi. Richiede la rivendicazione."
+category = "venue"
+size = "one"
+hirelings = 0
+furnish = "fence"
+where = "either"
+seat = ["any"]
+[facility.crew]
+claim = "loyal-fence"
+
+[attack_rule]
+method = "fitd"
+name = "A rival’s raid"
+name_it = "L’incursione di una rivale"
+text = "A faction raids the lair: both sides make a fortune roll and the results are compared."

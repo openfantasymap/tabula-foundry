@@ -61,21 +61,42 @@ function keep(j) {
   return token;
 }
 
-/** The current token, refreshed first when it is about to end and a refresh token is kept. */
-export async function currentToken({ issuer, clientId }) {
+/** How long before its end a token is refreshed (when a refresh token is kept), and the GM warned (when not). */
+export const REFRESH_AHEAD = 5 * 60_000;
+export const WARN_AHEAD = 15 * 60_000;
+
+/** Milliseconds until a token ends (Infinity: it says no end; null: no token). */
+export function timeLeft(token) {
+  const d = describeToken(token);
+  if (!d) return null;
+  return d.exp ? d.exp * 1000 - Date.now() : Infinity;
+}
+
+/** A new token from the kept refresh token, or null (none kept, refused, or offline). */
+export async function refresh({ issuer, clientId }) {
+  const rt = get('refresh');
+  if (!rt) return null;
+  try {
+    const cfg = await discover(issuer);
+    const r = await tokenCall(cfg, { grant_type: 'refresh_token', refresh_token: rt, client_id: clientId, scope: 'openid profile email offline_access' });
+    if (r.ok) return keep(r.body);
+    if (r.status === 400 || r.status === 401) set('refresh', '');
+  } catch { /* offline: try again later */ }
+  return null;
+}
+
+/**
+ * The current token: refreshed first when it ends within REFRESH_AHEAD and a refresh token is
+ * kept; null when it has ended and cannot be refreshed.
+ */
+export async function currentToken(auth) {
   const t = get('token');
   const d = describeToken(t);
-  if (d?.valid) return t;
-  const refresh = get('refresh');
-  if (refresh) {
-    try {
-      const cfg = await discover(issuer);
-      const r = await tokenCall(cfg, { grant_type: 'refresh_token', refresh_token: refresh, client_id: clientId, scope: 'openid profile email offline_access' });
-      if (r.ok) return keep(r.body);
-      if (r.status === 400) set('refresh', '');
-    } catch { /* offline: the old token, if any */ }
-  }
-  return d ? null : (t || null);
+  const left = timeLeft(t);
+  if (d?.valid && (left > REFRESH_AHEAD || !get('refresh'))) return t;
+  const fresh = await refresh(auth);
+  if (fresh) return fresh;
+  return d?.valid ? t : d ? null : (t || null);
 }
 
 export function signOut() { set('token', ''); set('refresh', ''); }
@@ -99,7 +120,12 @@ export async function deviceSignIn({ issuer, clientId, onCode, signal }) {
   if (!cfg.device_authorization_endpoint) throw fail('setup', 'the identity provider has no device sign-in');
   const r = await fetch(cfg.device_authorization_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, scope: 'openid profile email offline_access' }).toString() });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw fail('device', d.error_description || d.error || `the identity provider refused (${r.status})`);
+  if (!r.ok) throw refusal(d, r.status);
+  // Ask once at once: an identity provider that refuses the grant for this application says so
+  // now (Zitadel: unauthorized_client), before anyone is shown a code that could never work.
+  const first = await tokenCall(cfg, { grant_type: 'urn:ietf:params:oauth:grant-type:device_code', device_code: d.device_code, client_id: clientId });
+  if (first.ok) return keep(first.body);
+  if (!['authorization_pending', 'slow_down'].includes(first.body.error)) throw refusal(first.body, first.status);
   onCode?.({ code: d.user_code, url: d.verification_uri, urlComplete: d.verification_uri_complete || d.verification_uri, expires: d.expires_in });
   let wait = Math.max(5, Number(d.interval) || 5) * 1000;
   const end = Date.now() + (Number(d.expires_in) || 300) * 1000;
@@ -111,12 +137,25 @@ export async function deviceSignIn({ issuer, clientId, onCode, signal }) {
     const e = t.body.error;
     if (e === 'authorization_pending') continue;
     if (e === 'slow_down') { wait += 5000; continue; }
-    if (e === 'unauthorized_client') throw fail('device-off', 'the identity provider does not allow device sign-in for this application yet');
-    if (e === 'access_denied') throw fail('denied', 'the sign-in was refused');
     if (e === 'expired_token') break;
-    throw fail('device', t.body.error_description || e || `the identity provider refused (${t.status})`);
+    throw refusal(t.body, t.status);
   }
   throw fail('expired', 'the code expired before it was approved');
+}
+
+/**
+ * What an identity provider's refusal of the device grant means. `device-off`: the application
+ * does not allow sign-in with a code (Zitadel answers `unauthorized_client`, "grant_type
+ * device_code not allowed", until an administrator ticks Device Code for it).
+ */
+export function refusal(body = {}, status = 400) {
+  const e = body.error || '';
+  const why = String(body.error_description || '');
+  if (e === 'unauthorized_client' || (e === 'invalid_client' && /grant|device/i.test(why)) || /device_code not allowed|grant type.*not allowed/i.test(why)) {
+    return fail('device-off', 'the identity provider does not allow sign-in with a code for this application yet');
+  }
+  if (e === 'access_denied') return fail('denied', 'the sign-in was refused');
+  return fail('device', why || e || `the identity provider refused (${status})`);
 }
 
 /** The redirect URI of the sign-in window: this Foundry's copy of the module's callback page. */

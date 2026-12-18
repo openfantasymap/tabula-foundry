@@ -1,0 +1,412 @@
+# Creatures from the SRD 5.2.1 ("Monsters" and "Animals"): name, challenge rating, XP and
+# size and type, as its stat blocks give them. OpenBastion hires some as defenders and sends
+# others against a bastion; the stat blocks themselves are in the SRD, for the table to use.
+# Stable id: srd.<id>.
+
+[[creature]]
+id = "guard"
+name = "Guard"
+name_it = "Guardia"
+cr = "1/8"
+xp = 25
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "warrior-infantry"
+name = "Warrior Infantry"
+name_it = "Fante"
+cr = "1/8"
+xp = 25
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "scout"
+name = "Scout"
+name_it = "Esploratore"
+cr = "1/2"
+xp = 100
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "priest-acolyte"
+name = "Priest Acolyte"
+name_it = "Accolito"
+cr = "1/4"
+xp = 50
+type = "Medium or Small Humanoid (Cleric)"
+
+[[creature]]
+id = "warrior-veteran"
+name = "Warrior Veteran"
+name_it = "Guerriero veterano"
+cr = "3"
+xp = 700
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "knight"
+name = "Knight"
+name_it = "Cavaliere"
+cr = "3"
+xp = 700
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "guard-captain"
+name = "Guard Captain"
+name_it = "Capitano delle guardie"
+cr = "4"
+xp = 1100
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "mage"
+name = "Mage"
+name_it = "Mago"
+cr = "6"
+xp = 2300
+type = "Medium or Small Humanoid (Wizard)"
+
+[[creature]]
+id = "mastiff"
+name = "Mastiff"
+name_it = "Mastino"
+cr = "1/8"
+xp = 25
+type = "Medium Beast"
+
+[[creature]]
+id = "riding-horse"
+name = "Riding Horse"
+name_it = "Cavallo da sella"
+cr = "1/4"
+xp = 50
+type = "Large Beast"
+
+[[creature]]
+id = "warhorse"
+name = "Warhorse"
+name_it = "Cavallo da guerra"
+cr = "1/2"
+xp = 100
+type = "Large Beast"
+
+[[creature]]
+id = "griffon"
+name = "Griffon"
+name_it = "Grifone"
+cr = "2"
+xp = 450
+type = "Large Monstrosity"
+
+[[creature]]
+id = "bandit"
+name = "Bandit"
+name_it = "Bandito"
+cr = "1/8"
+xp = 25
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "bandit-captain"
+name = "Bandit Captain"
+name_it = "Capo dei banditi"
+cr = "2"
+xp = 450
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "cultist"
+name = "Cultist"
+name_it = "Cultista"
+cr = "1/8"
+xp = 25
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "cultist-fanatic"
+name = "Cultist Fanatic"
+name_it = "Cultista fanatico"
+cr = "2"
+xp = 450
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "goblin-warrior"
+name = "Goblin Warrior"
+name_it = "Guerriero goblin"
+cr = "1/4"
+xp = 50
+type = "Small Fey (Goblinoid)"
+
+[[creature]]
+id = "goblin-boss"
+name = "Goblin Boss"
+name_it = "Capo goblin"
+cr = "1"
+xp = 200
+type = "Small Fey (Goblinoid)"
+
+[[creature]]
+id = "hobgoblin-warrior"
+name = "Hobgoblin Warrior"
+name_it = "Guerriero hobgoblin"
+cr = "1/2"
+xp = 100
+type = "Medium Fey (Goblinoid)"
+
+[[creature]]
+id = "hobgoblin-captain"
+name = "Hobgoblin Captain"
+name_it = "Capitano hobgoblin"
+cr = "3"
+xp = 700
+type = "Medium Fey (Goblinoid)"
+
+[[creature]]
+id = "bugbear-warrior"
+name = "Bugbear Warrior"
+name_it = "Guerriero bugbear"
+cr = "1"
+xp = 200
+type = "Medium Fey (Goblinoid)"
+
+[[creature]]
+id = "gnoll-warrior"
+name = "Gnoll Warrior"
+name_it = "Guerriero gnoll"
+cr = "1/2"
+xp = 100
+type = "Medium Fiend"
+
+[[creature]]
+id = "kobold-warrior"
+name = "Kobold Warrior"
+name_it = "Guerriero coboldo"
+cr = "1/8"
+xp = 25
+type = "Small Dragon"
+
+[[creature]]
+id = "wolf"
+name = "Wolf"
+name_it = "Lupo"
+cr = "1/4"
+xp = 50
+type = "Medium Beast"
+
+[[creature]]
+id = "dire-wolf"
+name = "Dire Wolf"
+name_it = "Lupo crudele"
+cr = "1"
+xp = 200
+type = "Large Beast"
+
+[[creature]]
+id = "worg"
+name = "Worg"
+name_it = "Worg"
+cr = "1/2"
+xp = 100
+type = "Large Fey"
+
+[[creature]]
+id = "owlbear"
+name = "Owlbear"
+name_it = "Orsogufo"
+cr = "3"
+xp = 700
+type = "Large Monstrosity"
+
+[[creature]]
+id = "ogre"
+name = "Ogre"
+name_it = "Ogre"
+cr = "2"
+xp = 450
+type = "Large Giant"
+
+[[creature]]
+id = "troll"
+name = "Troll"
+name_it = "Troll"
+cr = "5"
+xp = 1800
+type = "Large Giant"
+
+[[creature]]
+id = "hill-giant"
+name = "Hill Giant"
+name_it = "Gigante delle colline"
+cr = "5"
+xp = 1800
+type = "Huge Giant"
+
+[[creature]]
+id = "giant-spider"
+name = "Giant Spider"
+name_it = "Ragno gigante"
+cr = "1"
+xp = 200
+type = "Large Beast"
+
+[[creature]]
+id = "swarm-of-rats"
+name = "Swarm of Rats"
+name_it = "Sciame di ratti"
+cr = "1/4"
+xp = 50
+type = "Medium Swarm of Tiny Beasts"
+
+[[creature]]
+id = "giant-rat"
+name = "Giant Rat"
+name_it = "Ratto gigante"
+cr = "1/8"
+xp = 25
+type = "Small Beast"
+
+[[creature]]
+id = "skeleton"
+name = "Skeleton"
+name_it = "Scheletro"
+cr = "1/4"
+xp = 50
+type = "Medium Undead"
+
+[[creature]]
+id = "zombie"
+name = "Zombie"
+name_it = "Zombi"
+cr = "1/4"
+xp = 50
+type = "Medium Undead"
+
+[[creature]]
+id = "ghoul"
+name = "Ghoul"
+name_it = "Ghoul"
+cr = "1"
+xp = 200
+type = "Medium Undead"
+
+[[creature]]
+id = "wight"
+name = "Wight"
+name_it = "Wight"
+cr = "3"
+xp = 700
+type = "Medium Undead"
+
+[[creature]]
+id = "specter"
+name = "Specter"
+name_it = "Spettro"
+cr = "1"
+xp = 200
+type = "Medium Undead"
+
+[[creature]]
+id = "pirate"
+name = "Pirate"
+name_it = "Pirata"
+cr = "1"
+xp = 200
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "pirate-captain"
+name = "Pirate Captain"
+name_it = "Capitano pirata"
+cr = "6"
+xp = 2300
+type = "Medium or Small Humanoid"
+
+[[creature]]
+id = "merrow"
+name = "Merrow"
+name_it = "Merrow"
+cr = "2"
+xp = 450
+type = "Large Monstrosity"
+
+[[creature]]
+id = "manticore"
+name = "Manticore"
+name_it = "Manticora"
+cr = "3"
+xp = 700
+type = "Large Monstrosity"
+
+[[creature]]
+id = "harpy"
+name = "Harpy"
+name_it = "Arpia"
+cr = "1"
+xp = 200
+type = "Medium Monstrosity"
+
+[[creature]]
+id = "ankheg"
+name = "Ankheg"
+name_it = "Ankheg"
+cr = "2"
+xp = 450
+type = "Large Monstrosity"
+
+[[creature]]
+id = "rust-monster"
+name = "Rust Monster"
+name_it = "Mostro della ruggine"
+cr = "1/2"
+xp = 100
+type = "Medium Monstrosity"
+
+[[creature]]
+id = "gelatinous-cube"
+name = "Gelatinous Cube"
+name_it = "Cubo gelatinoso"
+cr = "2"
+xp = 450
+type = "Large Ooze"
+
+[[creature]]
+id = "grimlock"
+name = "Grimlock"
+name_it = "Grimlock"
+cr = "1/4"
+xp = 50
+type = "Medium Aberration"
+
+[[creature]]
+id = "xorn"
+name = "Xorn"
+name_it = "Xorn"
+cr = "5"
+xp = 1800
+type = "Medium Elemental"
+
+[[creature]]
+id = "mimic"
+name = "Mimic"
+name_it = "Mimic"
+cr = "2"
+xp = 450
+type = "Medium Monstrosity"
+
+[[creature]]
+id = "wyvern"
+name = "Wyvern"
+name_it = "Viverna"
+cr = "6"
+xp = 2300
+type = "Large Dragon"
+
+[[creature]]
+id = "young-red-dragon"
+name = "Young Red Dragon"
+name_it = "Giovane drago rosso"
+cr = "10"
+xp = 5900
+type = "Large Dragon (Chromatic)"

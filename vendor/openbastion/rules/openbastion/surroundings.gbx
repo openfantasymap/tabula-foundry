@@ -1,0 +1,22 @@
+# The built-in surroundings: three places outside the bastion standing for the world around it,
+# loaded when no world host is attached. The wilds touch every tile at the edge of the bastion;
+# the village and its market lie beyond the gate (the keep's tile). A host replaces them with its
+# own places, which fill the same World.* maps.
+
+unitRule wilds
+    appliesTo World.wilds
+    map World.Wild out 1
+    map World.Danger out $wild_danger
+end
+
+unitRule village
+    appliesTo World.village
+    map World.Population out $village_population
+    map World.Prosperity out $village_prosperity
+end
+
+unitRule market-town
+    appliesTo World.market
+    map World.Demand out $market_demand
+    map World.Prosperity out 1
+end

@@ -1,0 +1,576 @@
+# OpenBastion: the original rules.
+#
+# A stronghold the party builds and runs between adventures, written as a GlassBox package. Every
+# facility, hireling, defender and piece of land is a GlassBox unit that sits in a place (a hex
+# tile above ground, a room below, or a place of the world around), and runs unit rules every
+# day: it takes resources in and puts them out, reads and changes maps that spread from place to
+# place. Events, choices and attacks are bastion scripts (events.bst). One GlassBox tick is one
+# day of the campaign; a bastion turn (orders, events, the turn's log) comes every `turn_days`.
+#
+# These rules are original: written for OpenBastion from first principles, not taken from any
+# published book. The few things that come from the D&D System Reference Document 5.2.1 (pay,
+# prices, creatures) are in the package this one requires, srd52-lite. See RULES-FORMAT.md.
+id = "openbastion"
+name = "OpenBastion: the original rules"
+name_it = "OpenBastion: le regole originali"
+kind = "bastion"
+version = "1.0.0"
+namespace = "Bastion"
+license = "GPL-3.0-or-later"
+original = true
+authors = ["Marco Montanari"]
+requires = ["srd52-lite"]
+params = "params.toml"
+# lands.gbx: what each kind of land gives the maps around it; economy.gbx: the facilities,
+# their orders and the people; surroundings.gbx: the built-in world around a bastion, loaded
+# only when no world host is attached (`standalone`).
+scripts = ["lands.gbx", "economy.gbx", "events.bst"]
+standalone = ["surroundings.gbx"]
+catalogues = ["facilities.toml"]
+
+# ---------------------------------------------------------------------------------------------
+# Resources. Global ones are the bastion's stores (held by its account); `value` is what a
+# market pays for one, in gp (`equipment` ones fetch half of it: srd_sell_equipment).
+
+[[resource]]
+id = "Bastion.Food"
+scope = "global"
+name = "Food"
+name_it = "Cibo"
+unit = "rations"
+value = 0.5
+goods = true
+text = "A day's food for one person. Every hireling and defender eats one a day."
+
+[[resource]]
+id = "Bastion.Timber"
+scope = "global"
+name = "Timber"
+name_it = "Legname"
+unit = "loads"
+value = 1
+goods = true
+
+[[resource]]
+id = "Bastion.Stone"
+scope = "global"
+name = "Stone"
+name_it = "Pietra"
+unit = "loads"
+value = 1
+goods = true
+
+[[resource]]
+id = "Bastion.Iron"
+scope = "global"
+name = "Iron"
+name_it = "Ferro"
+unit = "bars"
+value = 2
+goods = true
+
+[[resource]]
+id = "Bastion.Cloth"
+scope = "global"
+name = "Cloth"
+name_it = "Stoffa"
+unit = "bolts"
+value = 2
+goods = true
+
+[[resource]]
+id = "Bastion.Herbs"
+scope = "global"
+name = "Herbs"
+name_it = "Erbe"
+unit = "bundles"
+value = 1
+goods = true
+
+[[resource]]
+id = "Bastion.Gems"
+scope = "global"
+name = "Gems"
+name_it = "Gemme"
+unit = "gp"
+value = 1
+goods = true
+text = "Uncut stones from the mines, counted at what they fetch: valuables keep their full value."
+
+[[resource]]
+id = "Bastion.Relics"
+scope = "global"
+name = "Relics"
+name_it = "Reperti"
+unit = "gp"
+value = 1
+goods = true
+text = "Old coins, carvings and curios dug from ruins, counted at what collectors pay."
+
+[[resource]]
+id = "Bastion.Stock.arms"
+scope = "global"
+name = "Arms"
+name_it = "Armi"
+unit = "gp"
+stock = ["weapon"]
+value = 1
+equipment = true
+text = "Weapons made in the bastion, counted at their price. Take any SRD weapon from it for that price, or sell it at half."
+
+[[resource]]
+id = "Bastion.Stock.armour"
+scope = "global"
+name = "Armour"
+name_it = "Armature"
+unit = "gp"
+stock = ["armor"]
+value = 1
+equipment = true
+
+[[resource]]
+id = "Bastion.Stock.potions"
+scope = "global"
+name = "Potions"
+name_it = "Pozioni"
+unit = "potions"
+stock = ["potion"]
+value = 50
+equipment = true
+text = "Potions of Healing, brewed from herbs."
+
+[[resource]]
+id = "Bastion.Stock.scrolls"
+scope = "global"
+name = "Scrolls"
+name_it = "Pergamene"
+unit = "scrolls"
+stock = ["scroll"]
+value = 100
+equipment = true
+text = "Spell Scrolls (Level 1), copied in the library."
+
+[[resource]]
+id = "Bastion.Stock.mounts"
+scope = "global"
+name = "Mounts"
+name_it = "Cavalcature"
+unit = "gp"
+stock = ["mount"]
+value = 1
+equipment = true
+text = "Horses, ponies, mules and dogs bred in the bastion, counted at their price."
+
+[[resource]]
+id = "Bastion.Lore"
+scope = "global"
+name = "Lore"
+name_it = "Sapere"
+unit = "points"
+text = "What the bastion's scholars have learnt. Spend it to look into what is coming."
+
+[[resource]]
+id = "Bastion.Intel"
+scope = "global"
+name = "Intelligence"
+name_it = "Informazioni"
+unit = "points"
+text = "What the bastion hears. Every 5 points bring a rumour for the Dungeon Master to use."
+
+[[resource]]
+id = "Bastion.Favour"
+scope = "global"
+name = "Allies"
+name_it = "Alleati"
+unit = "favours"
+text = "Favours owed by neighbours. Each one can be called in when the bastion is attacked."
+
+[[resource]]
+id = "Bastion.Renown"
+scope = "global"
+name = "Renown"
+name_it = "Fama"
+unit = "points"
+text = "How far the bastion's name has spread: the measure of how well it is doing."
+
+[[resource]]
+id = "Bastion.Recruits"
+scope = "global"
+name = "Recruits"
+name_it = "Reclute"
+unit = "people"
+text = "People willing to work or fight for the bastion. Hiring anyone takes one."
+
+[[resource]]
+id = "Bastion.Captives"
+scope = "global"
+name = "Captives"
+name_it = "Prigionieri"
+unit = "people"
+
+[[resource]]
+id = "Bastion.Training"
+scope = "global"
+name = "Training"
+name_it = "Addestramento"
+unit = "points"
+text = "Each full point turns a Guard into a Scout at the end of the turn."
+
+[[resource]]
+id = "Bastion.Omens"
+scope = "global"
+name = "Omens"
+name_it = "Presagi"
+unit = "points"
+text = "Each full point foretells the next turn's event."
+
+# ---------------------------------------------------------------------------------------------
+# Maps: values per place. The land maps stay where the land is (they fade by half a day, so
+# they hold what the land around gives); Calm spreads from shrines and feasts.
+
+[[map]]
+id = "Bastion.land.Wood"
+name = "Woodland"
+name_it = "Bosco"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Grain"
+name = "Fields"
+name_it = "Campi"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Ore"
+name = "Ore"
+name_it = "Minerale"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Rock"
+name = "Rock"
+name_it = "Roccia"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Wild"
+name = "Wild herbs"
+name_it = "Erbe selvatiche"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Fleece"
+name = "Grazing"
+name_it = "Pascolo"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Fish"
+name = "Fishing water"
+name_it = "Acque pescose"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Water"
+name = "Running water"
+name_it = "Acqua corrente"
+decay = 0.5
+
+[[map]]
+id = "Bastion.land.Ruins"
+name = "Ruins"
+name_it = "Rovine"
+decay = 0.5
+
+[[map]]
+id = "Bastion.Calm"
+name = "Calm"
+name_it = "Serenità"
+decay = 0.3
+diffuse = 0.2
+max = 20
+text = "Peace of mind. Hirelings where it is high do not walk out, even unpaid."
+
+# The ports: maps shared with the world around the bastion. With no world host attached, the
+# built-in surroundings (surroundings.gbx) fill them; a host fills them from its own world.
+
+[[map]]
+id = "World.Danger"
+name = "Danger"
+name_it = "Pericolo"
+decay = 0.1
+diffuse = 0.2
+max = 100
+port = "both"
+text = "How dangerous the land is. It seeps in from the wilds; watchtowers and patrols take it away. Raids come where it is high."
+
+[[map]]
+id = "World.Demand"
+name = "Market demand"
+name_it = "Domanda del mercato"
+decay = 0.05
+diffuse = 0.4
+max = 100
+port = "both"
+text = "What the markets around will buy. Selling takes it away; the world makes more."
+
+[[map]]
+id = "World.Population"
+name = "Population"
+name_it = "Popolazione"
+decay = 0.1
+diffuse = 0.2
+max = 100
+port = "both"
+text = "People nearby: customers for services, and recruits."
+
+[[map]]
+id = "World.Prosperity"
+name = "Prosperity"
+name_it = "Prosperità"
+decay = 0.1
+diffuse = 0.2
+max = 100
+port = "in"
+text = "How well off the region is: travellers to fill an inn."
+
+[[map]]
+id = "World.Renown"
+name = "Renown abroad"
+name_it = "Fama nei dintorni"
+decay = 0.05
+diffuse = 0.2
+max = 1000
+port = "out"
+text = "The bastion's name, spreading out into the world."
+
+[[map]]
+id = "World.Season"
+name = "Growing season"
+name_it = "Stagione"
+max = 1
+port = "in"
+driven = "season"
+text = "1 in high summer, 0.25 in deep winter: set every day by the calendar (or by the world)."
+
+[[map]]
+id = "World.Wild"
+name = "Wilderness"
+name_it = "Terre selvagge"
+decay = 0.5
+port = "in"
+text = "1 where the wilds are (the built-in surroundings mark theirs)."
+
+# The built-in surroundings' places (surroundings.gbx), when no world host is attached.
+[[unit]]
+id = "World.wilds"
+name = "The wilds"
+name_it = "Le terre selvagge"
+
+[[unit]]
+id = "World.village"
+name = "The village beyond the gate"
+name_it = "Il villaggio oltre la porta"
+
+[[unit]]
+id = "World.market"
+name = "The market town"
+name_it = "La città di mercato"
+
+# ---------------------------------------------------------------------------------------------
+# How the engine runs turns, events and attacks. Values may be $parameters.
+
+[engine]
+turn_days = $turn_days
+event_chance = $event_chance
+attack_scale = $attack_scale
+threat_xp = 25
+fortune = [0.8, 0.9, 1, 1, 1.1, 1.2]
+warned = 1.25
+drilled = 1.25
+armed = 1.5
+leave_below = 0.5
+leave_chance = $leave_chance
+calm_keeps = 2
+intel_per_rumour = 5
+storage_base = $storage_base
+storage_per_area = $storage_per_area
+tile_cost = $tile_cost
+village_cost = $village_cost
+dig_cost_per_cell = $dig_cost_per_cell
+room_fit = "refuse"                # one building: a room too small for its facility is refused
+room_cost_per_square = $dig_cost_per_cell
+room_days_per_square = 0.25
+repair_share = 0.25
+start_season_day = 90
+
+[engine.start]
+"Coin" = $start_coin
+"Bastion.Food" = 60
+"Bastion.Timber" = $start_timber
+"Bastion.Stone" = $start_stone
+"Bastion.Recruits" = 6
+
+# The bastion's built-in surroundings (when no world host is attached): how dangerous the wilds
+# are, how rich the village, how hungry the market. The Dungeon Master can change them.
+[engine.surroundings]
+wild_danger = $wild_danger
+village_population = $village_population
+village_prosperity = $village_prosperity
+market_demand = $market_demand
+
+# The event tables. Each turn an event happens with `event_chance`; its table is drawn by these
+# weights, then an event of that table by the events' own weights.
+[[table]]
+id = "visitors"
+name = "Visitors"
+name_it = "Visitatori"
+weight = $w_visitors
+
+[[table]]
+id = "opportunity"
+name = "Opportunities"
+name_it = "Occasioni"
+weight = $w_opportunity
+
+[[table]]
+id = "trouble"
+name = "Trouble"
+name_it = "Guai"
+weight = $w_trouble
+
+[[table]]
+id = "raid"
+name = "Raids"
+name_it = "Incursioni"
+weight = $w_raid
+attacks = true
+
+[[table]]
+id = "omen"
+name = "Omens"
+name_it = "Presagi"
+weight = $w_omen
+
+# ---------------------------------------------------------------------------------------------
+# Presets set parameters and switches; every switch can then be changed on its own.
+
+[[preset]]
+id = "hearth"
+name = "Hearth"
+name_it = "Focolare"
+text = "Gentle: no attacks, few troubles, generous start. For a bastion that is a home between adventures."
+text_it = "Tranquillo: niente attacchi, pochi guai, inizio generoso. Per un bastione che è casa tra un'avventura e l'altra."
+[preset.params]
+event_chance = 0.35
+w_raid = 0
+w_trouble = 1
+w_opportunity = 4
+w_visitors = 4
+start_coin = 800
+wild_danger = 1
+leave_chance = 0.2
+[preset.toggles]
+attacks = false
+
+[[preset]]
+id = "keep"
+name = "Keep"
+name_it = "Fortezza"
+text = "Standard: an event most turns, now and then a raid. Upkeep matters; a few defenders and walls are enough."
+text_it = "Normale: un evento quasi ogni turno, ogni tanto un'incursione. La manutenzione conta; bastano pochi difensori e delle mura."
+[preset.params]
+
+[[preset]]
+id = "siege"
+name = "Siege"
+name_it = "Assedio"
+text = "Dangerous: events every turn, frequent and stronger raids. Build walls and pay your defenders."
+text_it = "Pericoloso: eventi a ogni turno, incursioni frequenti e più forti. Costruisci le mura e paga i difensori."
+[preset.params]
+event_chance = 0.9
+w_raid = 5
+w_trouble = 4
+attack_scale = 1.3
+wild_danger = 4
+start_coin = 1000
+start_stone = 60
+
+# Switches. `off` sets parameters when the switch is off. Rules see every switch as a global
+# resource, Bastion.Switch.<id>, 1 when on and 0 when off (a `test` gates a rule on it); the
+# engine reads them too (events, attacks, loyalty, construction time, costs, approval).
+[[toggle]]
+id = "events"
+name = "Events"
+name_it = "Eventi"
+default = true
+text = "Visitors, opportunities, trouble and omens at the end of a turn."
+
+[[toggle]]
+id = "attacks"
+name = "Attacks"
+name_it = "Attacchi"
+default = true
+text = "Raids on the bastion, fought out against its defence."
+
+[[toggle]]
+id = "upkeep"
+name = "Upkeep and wages"
+name_it = "Manutenzione e paghe"
+default = true
+text = "Hirelings and defenders are paid every day, facilities cost upkeep."
+[toggle.off]
+srd_wage_skilled = 0
+srd_wage_untrained = 0
+srd_feed = 0
+
+[[toggle]]
+id = "food"
+name = "Food"
+name_it = "Cibo"
+default = true
+text = "Everyone in the bastion eats a ration a day."
+[toggle.off]
+ration = 0
+
+[[toggle]]
+id = "loyalty"
+name = "Staff loyalty"
+name_it = "Lealtà del personale"
+default = true
+text = "Unpaid, unfed or unhappy hirelings may walk out at the end of a turn."
+
+[[toggle]]
+id = "seasons"
+name = "Seasons"
+name_it = "Stagioni"
+default = true
+text = "Fields and gardens give less in winter."
+
+[[toggle]]
+id = "buildtime"
+name = "Construction takes time"
+name_it = "Costruire richiede tempo"
+default = true
+text = "Facilities take days to build, enlarge and repair. Off: done at once."
+
+[[toggle]]
+id = "costs"
+name = "Land, digging and building cost coin"
+name_it = "Terre, scavi e costruzioni costano"
+default = true
+text = "Off: lay tiles, dig rooms and build for free (a sandbox)."
+
+[[toggle]]
+id = "approve"
+name = "The Dungeon Master approves orders"
+name_it = "Il Master approva gli ordini"
+default = false
+text = "Online: players' orders wait for the Dungeon Master to accept them."
+
+[[toggle]]
+id = "party"
+name = "Party play"
+name_it = "Gioco di gruppo"
+default = false
+text = "Several characters, each with their own facilities and orders; online rooms."

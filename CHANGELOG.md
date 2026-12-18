@@ -1,5 +1,76 @@
 # Changelog
 
+## 0.2.0
+
+**Bastions (OpenBastion holdings).** The Table tab has a **Bastions** section, and each bastion
+opens in its own window. For every OpenBastion holding of the party it shows:
+
+- its name, its rules, and its site (countryside, or one building);
+- its facilities, with their state, order and hirelings;
+- its stores, and the day and turn;
+- the last report, and whether this world's replay agrees with it.
+
+The module replays each bastion from the party log with OpenBastion's own engine and rules. They
+are vendored from openfantasymap/openbastion (`vendor/openbastion`, `tools/vendor.mjs`), so the
+bastion here is the same as the master's in OpenBastion.
+
+- **The GM** can **Advance time** and **Give an order** to any facility. Both are table entries
+  (`time.advance`, `holding.order`), and the holding runs them.
+- **A player** can **Propose an order** for a facility of their own character. It waits in the
+  GM's **Pending** list; once accepted, it is committed as that character's order.
+- **One building:** a floor plan of each storey, drawn by OpenBastion's own storey renderer (the
+  black-and-white plans of its printed sheet).
+- **A crew's lair** (the Crew and Lair rules, at a Blades in the Dark table) shows Tier, hold,
+  rep, heat, wanted level, coin and crew xp. The GM has **A score happened…**: a `score` order,
+  with a preview of the payoff and heat, and optionally a score on the table's calendar.
+- **Open in OpenBastion** opens the party's table there (`?party=`), set in the module settings.
+
+**Linking a party.** "Link a party" lists your parties from the server: the ones you master, and
+the ones you play in, which cannot be picked. This needs Lilienstern's new
+`GET /tabula/parties?mine=1`. On an older server, the dialog offers the parties linked before in
+this browser, as in 0.1.
+
+**Signing in.**
+
+- **Sign in with a code** first asks the identity provider whether this application allows it.
+  When it does not (today, Zitadel answers `unauthorized_client` for AOTM's application), a
+  dialog says so at once and shows no code that could never work. It says what an administrator
+  turns on, and offers the other ways.
+- **Paste a token** has a short "How do I get my token?" with the steps.
+- **Before the sign-in ends:** the token is refreshed shortly before it ends, if a refresh token
+  is kept. Otherwise the GM is warned 15 minutes ahead, and the Table tab says when it ends.
+
+**Rolls.** Roll buttons now work on request cards that Foundry draws while it loads: a player who
+joins after the request used to get a "Roll" button that did nothing.
+
+**Sealed handouts.** The Send a handout dialog says, for each seat, whether its player has device
+keys: on AOTM's apps the handout is sealed for every one of their devices. After sending, the GM
+is told which seats have no keys and read it in Foundry only. The security limit is now spelled
+out in the README and in Tabula's integrations/foundry.md.
+
+**Fixes.**
+
+- A sign-in application id saved as a number, which lost its last digits
+  (`336784454796257300`), is read as AOTM's id again.
+- Dialogs are wide enough for all their buttons.
+
+**Elsewhere** (each in its own repository, released separately):
+
+- **Lilienstern:** `GET /tabula/parties`.
+- **AOTM** (charsheet, `bureau`):
+  - the master's view counts a roll for the seat named in its body, so a Foundry player's roll,
+    sent from the GM's client, shows as "rolled";
+  - a master's receipt that names a character counts for that character's seat.
+- **OpenBastion:**
+  - the replay shared with other readers (`js/replay.js`);
+  - a crew's lair at a Blades table;
+  - a standalone storey renderer (`js/storeyplan.js`);
+  - `?party=` links.
+
+**Foundry 13.** The code was reviewed for v13 (ApplicationV2, the sidebar's tabs, the chat hook,
+the settings window, `foundry.utils`). The fake-Foundry tests cover both sidebars. This release
+was tested live on Foundry 12 only (see the README).
+
 ## 0.1.2
 
 - **Send a handout** to a seat played in Foundry now reaches that player. The module used to

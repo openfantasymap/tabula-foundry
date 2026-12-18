@@ -1,0 +1,2398 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.fantasymaps.org/openbastion/rules/schema/package.schema.json",
+ "title": "OpenBastion rules package",
+ "description": "The files of a GlassBox rules package for OpenBastion, once read from TOML: package.toml (manifest), its catalogues and its params. Its .gbx rules are checked by GlassBox itself and its .bst scripts by OpenBastion's script compiler. See RULES-FORMAT.md.",
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "patternText": "lower-case letters, digits and dashes, starting with a letter"
+  },
+  "gbid": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+   "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+  },
+  "cost": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "patternProperties": {
+    "^[A-Z][A-Za-z0-9_.-]*$": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false,
+   "description": "a table of costs: days, and resources such as Coin or \"Bastion.Stone\""
+  },
+  "manifest": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "kind",
+    "version",
+    "license"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "bastion",
+      "setting",
+      "world"
+     ]
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^\\d+\\.\\d+\\.\\d+",
+     "patternText": "a version like 1.0.0"
+    },
+    "namespace": {
+     "type": "string",
+     "pattern": "^[A-Z][A-Za-z0-9]*$",
+     "patternText": "a capitalised word, like Bastion"
+    },
+    "license": {
+     "type": "string",
+     "minLength": 1
+    },
+    "original": {
+     "type": "boolean"
+    },
+    "authors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "source": {
+     "type": "string"
+    },
+    "attribution": {
+     "type": "string"
+    },
+    "requires": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "patternText": "lower-case letters, digits and dashes, starting with a letter"
+     },
+     "uniqueItems": true
+    },
+    "params": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.-]+$",
+     "patternText": "a file name in the package's folder"
+    },
+    "scripts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "patternText": "a file name in the package's folder"
+     }
+    },
+    "standalone": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "patternText": "a file name in the package's folder"
+     }
+    },
+    "catalogues": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "patternText": "a file name in the package's folder"
+     }
+    },
+    "provides": {
+     "type": "object",
+     "properties": {
+      "resources": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+        "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+       }
+      },
+      "units": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+        "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+       }
+      },
+      "catalogues": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "maps": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+        "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "resource": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/resource"
+     }
+    },
+    "map": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/map"
+     }
+    },
+    "unit": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+        "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "engine": {
+     "$ref": "#/$defs/engine"
+    },
+    "table": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "weight"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "weight": {
+        "type": "number",
+        "minimum": 0
+       },
+       "attacks": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "preset": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": {
+         "type": [
+          "number",
+          "string",
+          "boolean"
+         ]
+        }
+       },
+       "toggles": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "boolean"
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "toggle": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name",
+       "default"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "default": {
+        "type": "boolean"
+       },
+       "off": {
+        "type": "object",
+        "additionalProperties": {
+         "type": [
+          "number",
+          "string",
+          "boolean"
+         ]
+        }
+       },
+       "on": {
+        "type": "object",
+        "additionalProperties": {
+         "type": [
+          "number",
+          "string",
+          "boolean"
+         ]
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "replaces": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "patternText": "lower-case letters, digits and dashes, starting with a letter"
+     },
+     "uniqueItems": true,
+     "description": "packages this one stands in for (they are not loaded with it)"
+    },
+    "private": {
+     "type": "boolean",
+     "description": "a group's own package, typed from their own book: never to be published"
+    },
+    "notice": {
+     "type": "string"
+    },
+    "notice_it": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "resource": {
+   "type": "object",
+   "required": [
+    "id",
+    "scope"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+     "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+    },
+    "scope": {
+     "enum": [
+      "local",
+      "global",
+      "agent"
+     ]
+    },
+    "reach": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "private": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number",
+     "minimum": 0
+    },
+    "goods": {
+     "type": "boolean"
+    },
+    "equipment": {
+     "type": "boolean"
+    },
+    "stock": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "map": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+     "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "decay": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "diffuse": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "min": {
+     "type": "number"
+    },
+    "max": {
+     "type": "number"
+    },
+    "port": {
+     "enum": [
+      "in",
+      "out",
+      "both"
+     ]
+    },
+    "driven": {
+     "enum": [
+      "season"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "engine": {
+   "type": "object",
+   "properties": {
+    "turn_days": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 365
+    },
+    "event_chance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "attack_scale": {
+     "type": "number",
+     "minimum": 0
+    },
+    "threat_xp": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "fortune": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0
+     },
+     "minItems": 1
+    },
+    "warned": {
+     "type": "number",
+     "minimum": 0
+    },
+    "drilled": {
+     "type": "number",
+     "minimum": 0
+    },
+    "armed": {
+     "type": "number",
+     "minimum": 0
+    },
+    "leave_below": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "leave_chance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "calm_keeps": {
+     "type": "number",
+     "minimum": 0
+    },
+    "intel_per_rumour": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "storage_base": {
+     "type": "number",
+     "minimum": 0
+    },
+    "storage_per_area": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tile_cost": {
+     "type": "number",
+     "minimum": 0
+    },
+    "village_cost": {
+     "type": "number",
+     "minimum": 0
+    },
+    "dig_cost_per_cell": {
+     "type": "number",
+     "minimum": 0
+    },
+    "repair_share": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "start_season_day": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 359
+    },
+    "start": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number",
+      "minimum": 0
+     }
+    },
+    "surroundings": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "room_fit": {
+     "enum": [
+      "refuse",
+      "warn",
+      "off"
+     ],
+     "description": "one building: a room smaller than its facility needs is refused, allowed with a warning, or not checked"
+    },
+    "room_cost_per_square": {
+     "type": "number",
+     "minimum": 0,
+     "description": "one building: coin to raise a square of a room (towers twice, yards half)"
+    },
+    "room_days_per_square": {
+     "type": "number",
+     "minimum": 0,
+     "description": "one building: days to raise a square of a room"
+    }
+   },
+   "additionalProperties": false
+  },
+  "catalogue": {
+   "type": "object",
+   "properties": {
+    "land": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/land"
+     }
+    },
+    "facility": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/facility"
+     }
+    },
+    "defender": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/defender"
+     }
+    },
+    "creature": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/creature"
+     }
+    },
+    "item": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/item"
+     }
+    },
+    "system": {
+     "$ref": "#/$defs/system"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/size"
+     }
+    },
+    "category": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/category"
+     }
+    },
+    "level": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/level"
+     }
+    },
+    "order_kind": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/order_kind"
+     }
+    },
+    "event_table": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/event_table"
+     }
+    },
+    "attack_rule": {
+     "$ref": "#/$defs/attack_rule"
+    },
+    "crew": {
+     "$ref": "#/$defs/crew"
+    }
+   },
+   "additionalProperties": false
+  },
+  "land": {
+   "type": "object",
+   "required": [
+    "id",
+    "tiles"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "tiles": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "defense": {
+     "type": "number",
+     "minimum": 0
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "facility": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "where": {
+     "enum": [
+      "above",
+      "below",
+      "either"
+     ]
+    },
+    "seat": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "description": "land or room kinds it may stand on; \"any\" for any tile or room"
+    },
+    "model": {
+     "type": "string"
+    },
+    "needs": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+     "patternText": "a GlassBox id (letters, digits, dots, dashes)"
+    },
+    "build": {
+     "$ref": "#/$defs/cost"
+    },
+    "enlarge": {
+     "$ref": "#/$defs/cost"
+    },
+    "staff": {
+     "type": "object",
+     "properties": {
+      "skilled": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "untrained": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false
+    },
+    "houses": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "defense": {
+     "type": "number",
+     "minimum": 0
+    },
+    "staffed": {
+     "type": "boolean"
+    },
+    "unique": {
+     "type": "boolean"
+    },
+    "start": {
+     "type": "boolean"
+    },
+    "requires": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "patternText": "lower-case letters, digits and dashes, starting with a letter"
+     }
+    },
+    "order": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "staff": {
+        "enum": [
+         "skilled",
+         "untrained"
+        ]
+       },
+       "days": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3650
+       },
+       "repeat": {
+        "type": "boolean"
+       },
+       "notes": {
+        "type": "string"
+       },
+       "outcome": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/outcome"
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "category": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 30
+    },
+    "size": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "hirelings": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000
+    },
+    "notes": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string"
+    },
+    "squares": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "one building: the squares (5 ft) its room needs; also how many make one area (default 9)"
+    },
+    "rooms": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "any",
+       "room",
+       "cellar",
+       "upper",
+       "tower",
+       "yard"
+      ]
+     },
+     "uniqueItems": true,
+     "description": "one building: the kinds of room it may stand in (empty: none, it needs land)"
+    },
+    "furnish": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes",
+     "description": "one building: the furnishing set drawn in its room (data/furnishing.json)"
+    },
+    "crew": {
+     "$ref": "#/$defs/facility_crew"
+    }
+   },
+   "additionalProperties": false
+  },
+  "defender": {
+   "type": "object",
+   "required": [
+    "id",
+    "creature",
+    "hire"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "creature": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+\\.[a-z0-9-]+$",
+     "patternText": "a creature id like srd.guard"
+    },
+    "hire": {
+     "type": "number",
+     "minimum": 0
+    },
+    "requires": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "patternText": "lower-case letters, digits and dashes, starting with a letter"
+     }
+    },
+    "unique": {
+     "type": "boolean"
+    },
+    "recruit": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "creature": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "cr",
+    "xp"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "cr": {
+     "type": "string",
+     "pattern": "^(0|1/8|1/4|1/2|[1-9][0-9]?)$",
+     "patternText": "a challenge rating like 1/4 or 3"
+    },
+    "xp": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "type": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "item": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "price",
+    "kind"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "price": {
+     "type": "number",
+     "minimum": 0
+    },
+    "kind": {
+     "enum": [
+      "weapon",
+      "armor",
+      "potion",
+      "scroll",
+      "mount",
+      "gear",
+      "food"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "params": {
+   "type": "object",
+   "additionalProperties": {
+    "type": [
+     "number",
+     "string",
+     "boolean"
+    ]
+   }
+  },
+  "amount": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "string",
+     "pattern": "^[+-]?(\\d+\\.?\\d*|\\d+d\\d+([+-]\\d+)?(\\*\\d+(\\.\\d+)?)?)$",
+     "patternText": "a number or dice, like 3, 2d6, 1d4+1 or 2d6*10"
+    }
+   ],
+   "description": "a number or dice, like 3, 2d6, 1d4+1 or 2d6*10"
+  },
+  "amounts": {
+   "type": "object",
+   "patternProperties": {
+    "^[A-Z][A-Za-z0-9_.-]*$": {
+     "$ref": "#/$defs/amount"
+    }
+   },
+   "additionalProperties": false,
+   "description": "a table of amounts by resource, such as Coin = 10 or \"Book.Ink\" = \"1d4\""
+  },
+  "dice": {
+   "type": "string",
+   "pattern": "^(\\d+|\\d+d\\d+([+-]\\d+)?)$",
+   "patternText": "dice like 1d100, 2d6 or 1d20+2, or a number"
+  },
+  "outcome": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "give": {
+     "$ref": "#/$defs/amounts"
+    },
+    "cost": {
+     "$ref": "#/$defs/cost"
+    },
+    "fail": {
+     "$ref": "#/$defs/amounts"
+    },
+    "days": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3650
+    },
+    "roll": {
+     "$ref": "#/$defs/dice"
+    },
+    "dc": {
+     "type": "number"
+    },
+    "check": {
+     "type": "string"
+    },
+    "defenders": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/amount"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "system": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "space_unit": {
+     "type": "string"
+    },
+    "space_unit_it": {
+     "type": "string"
+    },
+    "start_level": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 30
+    },
+    "source": {
+     "type": "string"
+    },
+    "space_squares": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "one building: how many 5-ft squares one unit of a size's space is (default 1)"
+    },
+    "room_fit": {
+     "enum": [
+      "refuse",
+      "warn",
+      "off"
+     ],
+     "description": "one building: what a room too small for its facility's size does"
+    }
+   },
+   "additionalProperties": false
+  },
+  "size": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "space": {
+     "type": "number",
+     "minimum": 0
+    },
+    "build": {
+     "$ref": "#/$defs/cost"
+    },
+    "enlarge": {
+     "$ref": "#/$defs/cost"
+    }
+   },
+   "additionalProperties": false
+  },
+  "category": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "counts": {
+     "type": "boolean"
+    },
+    "acquire": {
+     "enum": [
+      "build",
+      "grant"
+     ]
+    },
+    "enlarge": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "level": {
+   "type": "object",
+   "required": [
+    "level"
+   ],
+   "properties": {
+    "level": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 30
+    },
+    "counts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "order_kind": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "id": {
+     "$ref": "#/$defs/id"
+    }
+   },
+   "additionalProperties": false
+  },
+  "event_row": {
+   "type": "object",
+   "required": [
+    "min",
+    "max"
+   ],
+   "properties": {
+    "min": {
+     "type": "integer"
+    },
+    "max": {
+     "type": "integer"
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1
+    },
+    "label_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "give": {
+     "$ref": "#/$defs/amounts"
+    },
+    "take": {
+     "$ref": "#/$defs/amounts"
+    },
+    "damage": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attack": {
+     "type": "boolean"
+    },
+    "attack_dice": {
+     "$ref": "#/$defs/amount"
+    },
+    "defenders_lose": {
+     "$ref": "#/$defs/amount"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "event_table": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "dice"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "dice": {
+     "$ref": "#/$defs/dice"
+    },
+    "when": {
+     "enum": [
+      "turn",
+      "order_all",
+      "order_any",
+      "manual"
+     ]
+    },
+    "order_kind": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "patternText": "lower-case letters, digits and dashes, starting with a letter"
+    },
+    "every": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "chance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "row": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/event_row"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "attack_rule": {
+   "type": "object",
+   "required": [
+    "method"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "method": {
+     "enum": [
+      "none",
+      "sum",
+      "dice",
+      "fitd"
+     ]
+    },
+    "dice": {
+     "$ref": "#/$defs/amount"
+    },
+    "sides": {
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 100
+    },
+    "lose_on": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "uniqueItems": true
+    },
+    "undefended_damage": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "modifier": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "facility",
+       "dice"
+      ],
+      "properties": {
+       "facility": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "patternText": "lower-case letters, digits and dashes, starting with a letter"
+       },
+       "dice": {
+        "type": "integer"
+       },
+       "each": {
+        "type": "boolean"
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "foe": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "creature",
+       "count"
+      ],
+      "properties": {
+       "creature": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+\\.[a-z0-9-]+$",
+        "patternText": "a creature id like srd.bandit"
+       },
+       "count": {
+        "$ref": "#/$defs/amount"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "crew_effects": {
+   "type": "object",
+   "properties": {
+    "coin": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "rep": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "heat": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "wanted": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "hold": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "status": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "claim": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "stress": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "harm": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "cohort": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^[-+*() a-z_0-9.]+$",
+       "patternText": "a number or a sum such as -(wanted+3) or -tier"
+      }
+     ],
+     "description": "a number, or a sum of tier (the faction's), crew_tier, wanted and heat, such as -(wanted+3)"
+    },
+    "entangle": {
+     "type": "boolean"
+    },
+    "war": {
+     "type": "boolean"
+    },
+    "clear_heat": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    },
+    "note_it": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "description": "what a choice does: coin, rep, heat, wanted, hold, status (with the faction concerned), claim (-1: lose one), stress and harm (to a scoundrel), cohort (harm to a cohort), entangle (roll another), war, clear_heat, note"
+  },
+  "crew": {
+   "type": "object",
+   "description": "a crew and its lair, the Forged in the Dark way (RULES-FORMAT.md, \"A crew and its lair\")",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name_it": {
+     "type": "string",
+     "minLength": 1
+    },
+    "text": {
+     "type": "string"
+    },
+    "text_it": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string"
+    },
+    "start_tier": {
+     "type": "number",
+     "minimum": 0
+    },
+    "start_hold": {
+     "type": "number",
+     "minimum": 0
+    },
+    "start_upgrades": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rep_track": {
+     "type": "number",
+     "minimum": 0
+    },
+    "turf_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rep_min": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tier_cost": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tier_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "heat_track": {
+     "type": "number",
+     "minimum": 0
+    },
+    "wanted_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "vault_base": {
+     "type": "number",
+     "minimum": 0
+    },
+    "activities": {
+     "type": "number",
+     "minimum": 0
+    },
+    "activities_war": {
+     "type": "number",
+     "minimum": 0
+    },
+    "extra_activity": {
+     "type": "number",
+     "minimum": 0
+    },
+    "pc_coin_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "stress_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "trauma_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "healing_clock": {
+     "type": "number",
+     "minimum": 0
+    },
+    "crew_xp_track": {
+     "type": "number",
+     "minimum": 0
+    },
+    "advance_boxes": {
+     "type": "number",
+     "minimum": 0
+    },
+    "cohort_boxes": {
+     "type": "number",
+     "minimum": 0
+    },
+    "war_heat": {
+     "type": "number",
+     "minimum": 0
+    },
+    "restricted_heat": {
+     "type": "number",
+     "minimum": 0
+    },
+    "asset_coin": {
+     "type": "number",
+     "minimum": 0
+    },
+    "repair_coin": {
+     "type": "number",
+     "minimum": 0
+    },
+    "cohort_replace": {
+     "type": "number",
+     "minimum": 0
+    },
+    "project_size": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tithe": {
+     "type": "number",
+     "minimum": 0
+    },
+    "lair_at": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "traumas": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     }
+    },
+    "activity": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "asset",
+         "project",
+         "recover",
+         "heat",
+         "train",
+         "vice",
+         "cohort"
+        ]
+       },
+       "dice": {
+        "enum": [
+         "tier",
+         "action",
+         "quality",
+         "lowest",
+         "none"
+        ]
+       },
+       "ladder": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "claim": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "turf": {
+        "type": "boolean"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "links": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/id"
+        }
+       },
+       "payoff_coin": {
+        "type": "number",
+        "minimum": 0
+       },
+       "tags": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/id"
+        }
+       },
+       "heat": {
+        "type": "number"
+       },
+       "rep": {
+        "type": "number"
+       },
+       "income": {
+        "type": "boolean"
+       },
+       "dice": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "integer"
+        }
+       },
+       "scale": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "integer"
+        }
+       },
+       "venue": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "upgrade": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "boxes": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "cohort_type": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "trouble": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name",
+       "choice"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "faction": {
+        "enum": [
+         "none",
+         "any",
+         "neutral",
+         "enemy",
+         "negative",
+         "ally"
+        ]
+       },
+       "none": {
+        "enum": [
+         "avoid",
+         "keep"
+        ]
+       },
+       "choice": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "label"
+         ],
+         "properties": {
+          "id": {
+           "$ref": "#/$defs/id"
+          },
+          "label": {
+           "type": "string",
+           "minLength": 1
+          },
+          "label_it": {
+           "type": "string",
+           "minLength": 1
+          },
+          "text": {
+           "type": "string"
+          },
+          "text_it": {
+           "type": "string"
+          },
+          "default": {
+           "type": "boolean"
+          },
+          "effects": {
+           "$ref": "#/$defs/crew_effects"
+          },
+          "fortune": {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 6
+          },
+          "poor": {
+           "$ref": "#/$defs/crew_effects"
+          },
+          "partial": {
+           "$ref": "#/$defs/crew_effects"
+          },
+          "full": {
+           "$ref": "#/$defs/crew_effects"
+          },
+          "critical": {
+           "$ref": "#/$defs/crew_effects"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "entanglement": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "heat",
+       "roll",
+       "options"
+      ],
+      "properties": {
+       "heat": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "roll": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/id"
+        },
+        "minItems": 1,
+        "maxItems": 2
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "faction": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       },
+       "tier": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+       },
+       "hold": {
+        "enum": [
+         0,
+         1
+        ]
+       },
+       "status": {
+        "type": "integer",
+        "minimum": -3,
+        "maximum": 3
+       },
+       "clock": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "name_it": {
+          "type": "string"
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         },
+         "ticks": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "kind": {
+          "enum": [
+           "raid",
+           "claim",
+           "grow",
+           "other"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "attack": {
+     "type": "object",
+     "properties": {
+      "tier": {
+       "type": "number"
+      },
+      "secure": {
+       "type": "number"
+      },
+      "quarters": {
+       "type": "number"
+      },
+      "hidden": {
+       "type": "number"
+      },
+      "gang": {
+       "type": "number"
+      },
+      "scale": {
+       "type": "number"
+      },
+      "weak": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "district": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "name_it": {
+        "type": "string",
+        "minLength": 1
+       },
+       "text": {
+        "type": "string"
+       },
+       "text_it": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "facility_crew": {
+   "type": "object",
+   "description": "a lair room's part in a crew: its vault's coin by size, its defence dice by size, quarters, a hidden way in, a training room, the claim it houses, dice for activities",
+   "properties": {
+    "vault": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "secure": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "quarters": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "hidden": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "train": {
+     "enum": [
+      "insight",
+      "prowess",
+      "resolve",
+      "playbook"
+     ]
+    },
+    "claim": {
+     "$ref": "#/$defs/id"
+    },
+    "dice": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+}

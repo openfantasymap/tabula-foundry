@@ -1,0 +1,10 @@
+# SRD 5.2.1 numbers ("Equipment": Hirelings, Crafting Nonmagical Items, Brewing Potions of
+# Healing, Scribing Spell Scrolls, Selling Equipment; "Magic Items": values by rarity).
+srd_wage_skilled = 2          # gp a day: a skilled hireling's minimum pay
+srd_wage_untrained = 0.2      # gp a day (2 sp): an untrained hireling
+srd_feed = 0.05               # gp a day (5 cp): feed for a mount or other animal
+srd_craft_gp_per_day = 10     # a crafter makes 10 gp of an item's price a day...
+srd_craft_materials = 0.5     # ...from raw materials worth half its price
+srd_sell_equipment = 0.5      # equipment fetches half its cost when sold
+srd_potion_materials = 25     # gp of raw material for a Potion of Healing, in 1 day
+srd_scroll_materials = 25     # gp for a Spell Scroll (Level 1), in 1 day

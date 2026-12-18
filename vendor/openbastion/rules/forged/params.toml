@@ -1,0 +1,33 @@
+# Crew and Lair (Forged in the Dark): numbers the Dungeon Master may change (menu › Presets and
+# switches). Those marked SRD are the Blades in the Dark SRD's; the others are this package's own.
+turn_days = 7            # a downtime phase, in the bastion's days (ours: about a week)
+start_coin = 2           # SRD: a new crew has 2 coin
+tile_cost = 0            # the countryside site: laying the blocks round the lair is free
+village_cost = 0
+dig_cost_per_cell = 0
+start_upgrades = 4       # SRD: two upgrades from the crew type and two more (the crew type is the group's)
+rep_track = 12           # SRD
+turf_max = 6             # SRD
+rep_min = 6              # SRD: turf never brings the rep needed below 6
+tier_cost = 8            # SRD: developing costs the new Tier × 8 coin
+tier_max = 4             # ours: Tier IV (the city's powers above are the Dungeon Master's)
+heat_track = 9           # SRD
+wanted_max = 4           # SRD
+vault_base = 4           # SRD: 4 coin without a vault
+activities = 2           # SRD
+activities_war = 1       # SRD
+extra_activity = 1       # SRD: each more costs 1 coin or 1 rep
+pc_coin_max = 4          # SRD: more than 4 coin is spent or stashed
+stress_max = 9           # the usual stress track
+trauma_max = 4           # SRD: the fourth trauma retires a scoundrel
+healing_clock = 4        # the usual healing clock
+crew_xp_track = 8        # ours: the SRD does not say how long the crew's xp track is
+advance_boxes = 2        # SRD: a crew advance marks two upgrade boxes
+cohort_boxes = 2         # SRD: a cohort costs two upgrades
+war_heat = 1             # SRD
+restricted_heat = 2      # SRD
+asset_coin = 2           # SRD: 2 coin for each Tier beyond a critical
+repair_coin = 1          # ours: mending a room damaged in a raid
+cohort_replace = 2       # SRD: a destroyed cohort comes back for Tier + 2 coin
+project_size = 8         # SRD: a basic long-term project is an 8-segment clock
+tithe = 1                # SRD: a tithe to a boss is Tier + 1 coin

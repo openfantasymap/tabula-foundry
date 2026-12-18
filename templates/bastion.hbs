@@ -1,0 +1,72 @@
+<div class="tabula-bastion-view">
+  {{#if picks.length}}<nav class="tabula-picks">{{#each picks}}<a data-tabula-pick="{{id}}" class="{{#if on}}on{{/if}}">{{name}}</a>{{/each}}</nav>{{/if}}
+  {{#if none}}<p class="tabula-hint">{{localize "TABULA.Bastion.None"}}</p>{{else}}
+  <header class="tabula-bastion-top">
+    <h2><i class="fa-solid fa-chess-rook"></i> {{b.name}}</h2>
+    <p class="tabula-sub">{{b.typeLabel}} · {{b.siteLabel}} · {{localize "TABULA.Bastion.Rules"}}: {{b.rules}}</p>
+    <p class="tabula-when">{{b.when}}</p>
+    <div class="tabula-actions">
+      {{#if can}}<button type="button" data-tabula="advance-time"><i class="fa-solid fa-hourglass-half"></i> {{localize "TABULA.Tab.AdvanceTime"}}</button>
+      {{#if b.crew}}<button type="button" data-tabula="bastion-score" data-holding="{{b.id}}"><i class="fa-solid fa-mask"></i> {{localize "TABULA.Bastion.Score"}}</button>{{/if}}{{/if}}
+      {{#if b.url}}<a class="tabula-link" href="{{b.url}}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> {{localize "TABULA.Bastion.OpenThere"}}</a>{{/if}}
+    </div>
+  </header>
+
+  {{#if b.crew}}
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-mask"></i> {{localize "TABULA.Bastion.Crew"}}</h3>
+    <ul class="tabula-pills tabula-crew">
+      <li>{{localize "TABULA.Bastion.Tier"}} <strong>{{b.crew.tier}}</strong></li>
+      <li>{{localize "TABULA.Bastion.Hold"}} <strong>{{#if b.crew.strong}}{{localize "TABULA.Bastion.Strong"}}{{else}}{{localize "TABULA.Bastion.Weak"}}{{/if}}</strong></li>
+      <li>{{localize "TABULA.Bastion.Rep"}} <strong>{{b.crew.rep}}/{{b.crew.repNeed}}</strong></li>
+      <li>{{localize "TABULA.Bastion.Heat"}} <strong>{{b.crew.heat}}/{{b.crew.heatTrack}}</strong></li>
+      <li>{{localize "TABULA.Bastion.Wanted"}} <strong>{{b.crew.wanted}}/{{b.crew.wantedMax}}</strong></li>
+      <li>{{localize "TABULA.Bastion.Coin"}} <strong>{{b.crew.coin}}/{{b.crew.vault}}</strong></li>
+      <li>{{localize "TABULA.Bastion.CrewXp"}} <strong>{{b.crew.xp}}/{{b.crew.xpTrack}}</strong></li>
+    </ul>
+  </section>
+  {{/if}}
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-boxes-stacked"></i> {{localize "TABULA.Bastion.Stores"}}</h3>
+    {{#if b.stores.length}}<ul class="tabula-pills">{{#each b.stores}}<li>{{name}} <strong>{{n}}</strong></li>{{/each}}</ul>{{else}}<p class="tabula-hint">—</p>{{/if}}
+  </section>
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-hammer"></i> {{localize "TABULA.Bastion.Facilities"}}</h3>
+    <table class="tabula-facilities">
+      <thead><tr><th>{{localize "TABULA.Bastion.Facility"}}</th><th>{{localize "TABULA.Bastion.State"}}</th><th>{{localize "TABULA.Bastion.Order"}}</th><th>{{localize "TABULA.Bastion.Hirelings"}}</th><th></th></tr></thead>
+      <tbody>
+      {{#each b.facilities}}
+        <tr class="{{#if mine}}mine{{/if}}">
+          <td><strong>{{name}}</strong>{{#if ownerName}}<br><span class="tabula-sub">{{ownerName}}</span>{{/if}}{{#if where}}<br><span class="tabula-sub">{{where}}</span>{{/if}}</td>
+          <td>{{statusText}}</td>
+          <td>{{#if orderText}}{{orderText}}{{#if left}} <span class="tabula-sub">({{left}})</span>{{/if}}{{else}}—{{/if}}</td>
+          <td>{{#if hirelings}}{{hirelings}}{{else}}—{{/if}}</td>
+          <td>{{#if canOrder}}{{#if ../can}}<button type="button" data-tabula="bastion-order" data-holding="{{../b.id}}" data-fid="{{id}}" title="{{localize 'TABULA.Bastion.GiveOrder'}}"><i class="fa-solid fa-scroll"></i> {{localize "TABULA.Bastion.Give"}}</button>{{else}}{{#if mine}}<button type="button" data-tabula="bastion-order" data-holding="{{../b.id}}" data-fid="{{id}}" title="{{localize 'TABULA.Bastion.ProposeOrder'}}"><i class="fa-solid fa-hand"></i> {{localize "TABULA.Bastion.Propose"}}</button>{{/if}}{{/if}}{{/if}}</td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+    {{#if held.length}}<h4>{{#if isGM}}{{localize "TABULA.Bastion.HeldGM"}}{{else}}{{localize "TABULA.Bastion.HeldMine"}}{{/if}}</h4>
+    <ul class="tabula-list">{{#each held}}<li class="tabula-pending"><i class="fa-solid fa-hand"></i> <span>{{#if ../isGM}}<strong>{{userName}}</strong>: {{/if}}{{text}}</span>
+      {{#if ../can}}<span class="tabula-buttons"><button type="button" data-tabula="accept-order" data-id="{{id}}"><i class="fa-solid fa-check"></i> {{localize "TABULA.Tab.Accept"}}</button><button type="button" data-tabula="refuse-order" data-id="{{id}}"><i class="fa-solid fa-xmark"></i> {{localize "TABULA.Tab.Refuse"}}</button></span>{{else}}<span class="tabula-sub">{{localize "TABULA.Bastion.Waiting"}}</span>{{/if}}</li>{{/each}}</ul>{{/if}}
+  </section>
+
+  {{#if b.plans.length}}
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-map"></i> {{localize "TABULA.Bastion.Plans"}}</h3>
+    <div class="tabula-plans">{{#each b.plans}}<figure><img src="{{src}}" alt="{{label}}"><figcaption>{{label}}</figcaption></figure>{{/each}}</div>
+  </section>
+  {{/if}}
+
+  <section class="tabula-section">
+    <h3><i class="fa-solid fa-scroll"></i> {{localize "TABULA.Bastion.Report"}}</h3>
+    {{#if b.report}}
+      <p>{{#if b.crew}}{{localize "TABULA.Bastion.LastReportTurn" n=b.report.tick}}{{else}}{{localize "TABULA.Bastion.LastReportDay" n=b.report.tick}}{{/if}} · {{#if (eq b.report.matches true)}}<span class="tabula-ok"><i class="fa-solid fa-check"></i> {{localize "TABULA.Bastion.Matches"}}</span>{{else}}{{#if (eq b.report.matches false)}}<span class="tabula-warn">{{localize "TABULA.Bastion.Differs"}}</span>{{/if}}{{/if}}</p>
+      {{#if b.report.notes.length}}<ul class="tabula-notes">{{#each b.report.notes}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+    {{else}}<p class="tabula-hint">{{localize "TABULA.Tab.NoReport"}}</p>{{/if}}
+    {{#if b.lines.length}}<details><summary>{{localize "TABULA.Bastion.Recent"}}</summary><ul class="tabula-notes">{{#each b.lines}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}
+  </section>
+  {{/if}}
+</div>

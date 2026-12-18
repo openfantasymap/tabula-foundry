@@ -1,0 +1,15 @@
+# Hirelings, as the SRD 5.2.1 pays them: every day a hireling takes its pay from the treasury
+# and gives a day's work to the facility it works at. Unpaid (or half paid), it works as much as
+# it was paid for: GlassBox scales a rule by the share of its inputs it gets.
+
+unitRule srd-skilled-hireling
+    appliesTo Srd.hireling.skilled
+    global Coin in $srd_wage_skilled
+    agent Labour.skilled out 1
+end
+
+unitRule srd-untrained-hireling
+    appliesTo Srd.hireling.untrained
+    global Coin in $srd_wage_untrained
+    agent Labour.untrained out 1
+end

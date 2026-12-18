@@ -12,6 +12,10 @@
 //                   src/assets/templates/<ruleset>/rules.json and four pure TypeScript helpers
 //   CHARSHEET_REF   the branch or commit to read (default `bureau`)
 //   TYPESCRIPT      a TypeScript package to transpile the helpers with (any 5.x)
+//   OPENBASTION_REPO  OpenBastion (openfantasymap/openbastion), read at OPENBASTION_REF (default
+//                   HEAD) with `git show`: its engine and rules, to replay a bastion attached to
+//                   the table (js/replay.js and what it imports, js/storeyplan.js for the floor
+//                   plans, js/text.js for the turns' words) and the rules packages they compile
 //
 // Runs on Node 16 or later.
 import { execFileSync } from 'node:child_process';
@@ -26,6 +30,11 @@ const TABULA = process.env.TABULA_REPO || '/srv/ofm/table-protocol';
 const CHARSHEET = process.env.CHARSHEET_REPO || '/srv/aotm/chars/charsheet';
 const REF = process.env.CHARSHEET_REF || 'bureau';
 const TS = process.env.TYPESCRIPT || join(CHARSHEET, 'node_modules/typescript');
+const OB = process.env.OPENBASTION_REPO || '/srv/games/openbastion';
+const OB_REF = process.env.OPENBASTION_REF || 'HEAD';
+/** OpenBastion's modules the Bastion view runs (and everything they import), and its rules. */
+const OB_ENTRIES = ['js/replay.js', 'js/storeyplan.js', 'js/text.js', 'js/crew.js', 'js/package.js', 'js/engine.js'];
+const OB_RULES = ['rules/openbastion', 'rules/srd52-lite', 'rules/forged', 'rules/schema/package.schema.json'];
 
 /** The rulesets whose slot tables name a Foundry system, and that system's id. */
 export const RULESETS = {
@@ -64,6 +73,7 @@ function copyTree(from, to, skip = () => false) {
 const tabulaCommit = git(TABULA, 'rev-parse', 'HEAD').trim();
 const tabulaDirty = git(TABULA, 'status', '--porcelain', 'reference', 'models').trim() !== '';
 const sheetCommit = git(CHARSHEET, 'rev-parse', REF).trim();
+const obCommit = git(OB, 'rev-parse', OB_REF).trim();
 
 rmSync(VENDOR, { recursive: true, force: true });
 
@@ -105,7 +115,26 @@ for (const [src, [name, rewrites]] of Object.entries(HELPERS)) {
   write(join(VENDOR, 'aotm', name), `// Vendored from openfantasymap/charsheet ${src} at ${sheetCommit.slice(0, 7)} (tools/vendor.mjs: types erased). GPL-3.0-or-later.\n${out}`);
 }
 
-// 5. Where everything came from.
+// 5. OpenBastion's engine and rules (the files unchanged, at their own paths under openbastion/).
+const obFiles = new Set();
+const follow = (path) => {
+  if (obFiles.has(path)) return;
+  obFiles.add(path);
+  const code = git(OB, 'show', `${OB_REF}:${path}`);
+  for (const m of code.matchAll(/^\s*(?:import|export)\s[^;]*?from\s+'(\.{1,2}\/[^']+)'/gms)) follow(join(dirname(path), m[1]).replace(/\\/g, '/'));
+};
+for (const e of OB_ENTRIES) follow(e);
+for (const r of OB_RULES) for (const f of git(OB, 'ls-tree', '-r', '--name-only', OB_REF, r).split('\n').filter(Boolean)) obFiles.add(f);
+for (const f of [...obFiles].sort()) {
+  if (f.startsWith('vendor/') || f.includes('three')) throw new Error(`openbastion: ${f} is not a pure module`);
+  write(join(VENDOR, 'openbastion', f), git(OB, 'show', `${OB_REF}:${f}`));
+}
+write(join(VENDOR, 'openbastion', 'LICENSE.md'), `OpenBastion (https://github.com/openfantasymap/openbastion) at ${obCommit.slice(0, 7)}: the code and rules/openbastion are
+GPL-3.0-or-later; rules/srd52-lite is SRD 5.2.1 material under CC-BY-4.0 and rules/forged is based on Blades in the Dark
+under CC-BY-3.0, each with its attribution in its package.toml (see OpenBastion's README, "Licence").
+`);
+
+// 6. Where everything came from.
 const today = new Date().toISOString().slice(0, 10);
 write(join(VENDOR, 'VENDOR.md'), `# Vendored code and data
 
@@ -118,7 +147,8 @@ the script again.
 | \`models/\` | the same repository, \`models/{${MODELS.join(',')}}/model.json\` | \`${tabulaCommit.slice(0, 7)}\` | CC-BY-4.0 (structure; each model says what it ships) |
 | \`slots/\` | [openfantasymap/charsheet](https://github.com/openfantasymap/charsheet) \`src/assets/templates/<ruleset>/rules.json\`: \`slots\`, \`aliases\`, \`derive\`, \`tabula\`, \`rules.roll.default\` | \`${REF}\` \`${sheetCommit.slice(0, 7)}\` | GPL-3.0-or-later (field names and structure, no rules text) |
 | \`aotm/\` | the same repository: ${Object.keys(HELPERS).map((p) => `\`${p}\``).join(', ')}, transpiled to JavaScript | \`${REF}\` \`${sheetCommit.slice(0, 7)}\` | GPL-3.0-or-later |
+| \`openbastion/\` | [openfantasymap/openbastion](https://github.com/openfantasymap/openbastion): ${OB_ENTRIES.map((p) => `\`${p}\``).join(', ')} and the modules they import (${obFiles.size} files with the rules), and the rules ${OB_RULES.map((p) => `\`${p}\``).join(', ')}; unchanged, at their own paths | \`${obCommit.slice(0, 7)}\` | GPL-3.0-or-later; the SRD packages CC-BY (\`openbastion/LICENSE.md\`) |
 
 Rulesets and the Foundry systems their slot tables name: ${Object.entries(RULESETS).map(([r, s]) => `\`${r}\` → \`${s}\``).join(', ')}.
 `);
-console.log(`vendored: tabula ${tabulaCommit.slice(0, 7)}${tabulaDirty ? '+' : ''}, charsheet ${REF} ${sheetCommit.slice(0, 7)}`);
+console.log(`vendored: tabula ${tabulaCommit.slice(0, 7)}${tabulaDirty ? '+' : ''}, charsheet ${REF} ${sheetCommit.slice(0, 7)}, openbastion ${obCommit.slice(0, 7)} (${obFiles.size} files)`);

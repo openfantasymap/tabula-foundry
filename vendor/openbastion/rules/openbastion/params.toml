@@ -1,0 +1,41 @@
+# OpenBastion's numbers, used as $name in package.toml, the .gbx rules and events.bst. Presets
+# and switches change some of them; the Dungeon Master's settings can change any.
+# Money is in gp, time in days (one GlassBox tick is one day).
+
+turn_days = 10            # days in a bastion turn (the Dungeon Master can change it)
+event_chance = 0.6        # chance of an event at the end of a turn
+attack_scale = 1          # raiders' numbers are multiplied by this
+leave_chance = 0.4        # chance an unhappy hireling walks out at the end of a turn
+
+# Event tables (weights)
+w_visitors = 3
+w_opportunity = 3
+w_trouble = 3
+w_raid = 2
+w_omen = 1
+
+# Starting out
+start_coin = 500
+start_timber = 30
+start_stone = 20
+
+# Land and digging
+tile_cost = 10            # gp to clear and claim a tile of land
+village_cost = 25         # ...a village tile (its houses and tenants)
+dig_cost_per_cell = 2     # gp per cell dug below ground (a 3x3 room is 18 gp)
+storage_base = 150        # goods of each kind the bastion can keep...
+storage_per_area = 100    # ...and more for each area of storeroom
+
+# People
+ration = 1                # rations a person eats a day (0 with the food switch off)
+# Facility upkeep and defenders' pay above the SRD minimum are gated by the upkeep switch
+# (Bastion.Switch.upkeep, which the engine sets to 1 or 0): see economy.gbx.
+
+# Lands: rent from each village tile, a day
+rent_village = 0.5
+
+# The built-in surroundings
+wild_danger = 2           # danger the wilds breathe out every day
+village_population = 3
+village_prosperity = 2
+market_demand = 6

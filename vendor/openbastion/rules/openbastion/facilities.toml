@@ -1,0 +1,1021 @@
+# OpenBastion's catalogue: the lands, the facilities and the defenders. Each becomes GlassBox
+# unit kinds, whose rules are in lands.gbx and economy.gbx:
+#
+#   a land            Bastion.land.<id>          one unit on every tile of that land
+#   a facility        Bastion.<id>               one unit per area of the facility, with no order
+#                     Bastion.<id>.<order>       ...the same unit while it carries out <order>
+#   a defender        Bastion.defender.<id>      one unit per defender
+#   a hireling        Srd.hireling.skilled|untrained  (from srd52-lite), one per hireling
+#
+# Facilities:
+#   where      above (on a hex tile), below (in a room) or either
+#   seat       above: the lands a facility may be built on (village, grass, meadow, field, forest,
+#              hills, mountain, marsh, pasture, ruins, coast, river, road); below: the rooms
+#   model      above: the OpenDorf building drawn on its tile
+#   needs      a map that must be high where it stands for its work (shown to the player)
+#   build      cost (coin and stores) and days; enlarge: the same, for each further area
+#   staff      hirelings it can employ per area, by kind
+#   houses     defenders it can house per area
+#   defense    added to the bastion's defence per area, while it is not damaged (`staffed`: only
+#              with a hireling at work)
+#   unique     at most one; requires: facilities that must stand first
+#   order      what it can be told to do (its GlassBox unit while it does)
+#   squares    one building: the squares (5 ft) its room needs, and how many make one area
+#   rooms      one building: the kinds of room it may stand in (room, cellar, tower, yard; none:
+#              it needs land round it, so it is not built in one building)
+#   furnish    one building: the furnishing set drawn in its room (data/furnishing.json)
+#
+# The size of a facility is its area: tiles above, and below the cells of its rooms divided by 9,
+# rounded up (a 3x3 room is 1, 5x3 is 2, 5x5 is 3, 7x5 is 4). Enlarging is building more: another
+# tile or room next to it.
+
+# ---------------------------------------------------------------------------------------------
+# Lands
+
+[[land]]
+id = "forest"
+tiles = ["forest"]
+[[land]]
+id = "field"
+tiles = ["field"]
+[[land]]
+id = "meadow"
+tiles = ["meadow"]
+[[land]]
+id = "marsh"
+tiles = ["marsh"]
+[[land]]
+id = "pasture"
+tiles = ["pasture"]
+[[land]]
+id = "mountain"
+tiles = ["mountain"]
+[[land]]
+id = "hills"
+tiles = ["hills"]
+[[land]]
+id = "ruins"
+tiles = ["ruins"]
+[[land]]
+id = "village"
+tiles = ["village"]
+defense = 2
+text = "Tenants pay rent, and take up arms when raiders come (2 defence a tile)."
+[[land]]
+id = "river"
+tiles = ["river", "ford", "bridge"]
+[[land]]
+id = "sea"
+tiles = ["sea", "coast"]
+[[land]]
+id = "road"
+tiles = ["road", "ford", "bridge"]
+
+# ---------------------------------------------------------------------------------------------
+# Above ground
+
+[[facility]]
+id = "keep"
+name = "Keep"
+name_it = "Mastio"
+where = "above"
+seat = ["village", "grass", "meadow"]
+squares = 16
+rooms = ["room"]
+furnish = "keep"
+model = "castle"
+unique = true
+start = true
+build = { Coin = 600, "Bastion.Stone" = 40, days = 40 }
+enlarge = { Coin = 200, "Bastion.Stone" = 20, days = 20 }
+staff = { skilled = 1 }
+houses = 4
+defense = 10
+text = "The heart of the bastion and its gate to the world. Its tile holds the stairs down to the cellars."
+text_it = "Il cuore del bastione e la sua porta sul mondo. Dalla sua casella partono le scale per i sotterranei."
+  [[facility.order]]
+  id = "dues"
+  name = "Collect dues and tolls"
+  name_it = "Riscuoti tributi e pedaggi"
+  kind = "trade"
+  staff = "skilled"
+  text = "A steward collects 5 gp a day from the people round the bastion."
+  text_it = "Un intendente riscuote 5 mo al giorno dalla gente intorno al bastione."
+  [[facility.order]]
+  id = "council"
+  name = "Hold council"
+  name_it = "Tieni consiglio"
+  kind = "host"
+  staff = "skilled"
+  text = "Neighbours dine at the keep: 1 gp a day, a favour every 10 days, renown abroad."
+  text_it = "I vicini cenano al mastio: 1 mo al giorno, un favore ogni 10 giorni, fama nei dintorni."
+  [[facility.order]]
+  id = "audience"
+  name = "Hear petitions"
+  name_it = "Ascolta le suppliche"
+  kind = "study"
+  staff = "skilled"
+  text = "News from the land (intelligence), and the riders sent out keep danger down."
+  text_it = "Notizie dalle terre (informazioni), e i cavalieri mandati in giro tengono basso il pericolo."
+
+[[facility]]
+id = "farm"
+name = "Farm"
+name_it = "Fattoria"
+where = "above"
+seat = ["village", "grass", "meadow"]
+rooms = []
+model = "windmill"
+needs = "Bastion.land.Grain"
+build = { Coin = 60, "Bastion.Timber" = 6, days = 6 }
+enlarge = { Coin = 30, "Bastion.Timber" = 3, days = 3 }
+staff = { untrained = 3 }
+text = "Grows grain on the fields round it. Build it beside fields."
+text_it = "Coltiva i campi intorno. Costruiscila accanto ai campi."
+  [[facility.order]]
+  id = "gather"
+  name = "Grow and harvest"
+  name_it = "Coltiva e raccogli"
+  kind = "gather"
+  staff = "untrained"
+  text = "4 food a day for each labourer beside fields, 1.3 in winter."
+  text_it = "4 razioni al giorno per bracciante accanto ai campi, 1,3 d'inverno."
+
+[[facility]]
+id = "lumber"
+name = "Lumber camp"
+name_it = "Segheria"
+where = "above"
+seat = ["village", "grass", "meadow"]
+rooms = []
+model = "lumbermill"
+needs = "Bastion.land.Wood"
+build = { Coin = 50, days = 5 }
+enlarge = { Coin = 25, days = 3 }
+staff = { untrained = 3 }
+text = "Fells the woods round it for timber. Build it beside a forest."
+text_it = "Taglia i boschi intorno per il legname. Costruiscila accanto a un bosco."
+  [[facility.order]]
+  id = "gather"
+  name = "Fell timber"
+  name_it = "Taglia legname"
+  kind = "gather"
+  staff = "untrained"
+  text = "1.5 loads of timber a day for each labourer."
+  text_it = "1,5 carichi di legname al giorno per bracciante."
+
+[[facility]]
+id = "quarry"
+name = "Quarry"
+name_it = "Cava"
+where = "above"
+seat = ["village", "grass", "meadow", "hills"]
+rooms = []
+model = "quarry"
+needs = "Bastion.land.Rock"
+build = { Coin = 60, "Bastion.Timber" = 4, days = 6 }
+enlarge = { Coin = 30, days = 3 }
+staff = { untrained = 3 }
+text = "Cuts stone from hills or mountains beside it."
+text_it = "Estrae pietra dalle colline o dai monti accanto."
+  [[facility.order]]
+  id = "gather"
+  name = "Cut stone"
+  name_it = "Taglia pietra"
+  kind = "gather"
+  staff = "untrained"
+  text = "1.2 loads of stone a day for each labourer."
+  text_it = "1,2 carichi di pietra al giorno per bracciante."
+
+[[facility]]
+id = "minehead"
+name = "Mine"
+name_it = "Miniera"
+where = "above"
+seat = ["village", "grass", "meadow", "hills"]
+rooms = []
+model = "mine"
+needs = "Bastion.land.Ore"
+build = { Coin = 120, "Bastion.Timber" = 8, days = 10 }
+enlarge = { Coin = 60, "Bastion.Timber" = 4, days = 5 }
+staff = { untrained = 3 }
+text = "Digs iron ore, and now and then a gem, under the mountains beside it."
+text_it = "Scava ferro, e ogni tanto una gemma, sotto i monti accanto."
+  [[facility.order]]
+  id = "gather"
+  name = "Dig ore"
+  name_it = "Scava minerale"
+  kind = "gather"
+  staff = "untrained"
+  text = "0.8 iron and 0.3 gp of gems a day for each labourer."
+  text_it = "0,8 ferro e 0,3 mo di gemme al giorno per bracciante."
+
+[[facility]]
+id = "herbgarden"
+name = "Herb garden"
+name_it = "Orto delle erbe"
+where = "above"
+seat = ["village", "grass", "meadow"]
+rooms = []
+model = "herbgarden"
+needs = "Bastion.land.Wild"
+build = { Coin = 40, days = 4 }
+enlarge = { Coin = 20, days = 2 }
+staff = { untrained = 2, skilled = 1 }
+text = "Herbs from the marsh and meadow beside it, and a still to brew Potions of Healing."
+text_it = "Erbe della palude e del prato accanto, e un alambicco per le Pozioni di guarigione."
+  [[facility.order]]
+  id = "gather"
+  name = "Gather herbs"
+  name_it = "Raccogli erbe"
+  kind = "gather"
+  staff = "untrained"
+  text = "2 bundles of herbs a day for each labourer, less in winter."
+  text_it = "2 mazzi di erbe al giorno per bracciante, meno d'inverno."
+  [[facility.order]]
+  id = "brew"
+  name = "Brew potions"
+  name_it = "Distilla pozioni"
+  kind = "craft"
+  staff = "skilled"
+  text = "A Potion of Healing a day from 10 herbs and 15 gp (SRD: 25 gp of materials, 1 day)."
+  text_it = "Una Pozione di guarigione al giorno da 10 erbe e 15 mo (SRD: 25 mo di materiali, 1 giorno)."
+
+[[facility]]
+id = "woolshed"
+name = "Wool shed and stables"
+name_it = "Ovile e scuderie"
+where = "above"
+seat = ["village", "grass", "meadow"]
+rooms = []
+model = "woolshed"
+needs = "Bastion.land.Fleece"
+build = { Coin = 70, "Bastion.Timber" = 6, days = 6 }
+enlarge = { Coin = 35, "Bastion.Timber" = 3, days = 3 }
+staff = { untrained = 2 }
+text = "Sheep and horses on the pastures beside it."
+text_it = "Pecore e cavalli sui pascoli accanto."
+  [[facility.order]]
+  id = "shear"
+  name = "Shear and weave"
+  name_it = "Tosa e tessi"
+  kind = "gather"
+  staff = "untrained"
+  text = "0.8 bolts of cloth a day for each labourer."
+  text_it = "0,8 pezze di stoffa al giorno per bracciante."
+  [[facility.order]]
+  id = "breed"
+  name = "Breed mounts"
+  name_it = "Alleva cavalcature"
+  kind = "craft"
+  staff = "untrained"
+  text = "3 gp of mounts a day from 2 labourers and 2 food: a Riding Horse (75 gp) every 25 days."
+  text_it = "3 mo di cavalcature al giorno da 2 braccianti e 2 razioni: un Cavallo da sella (75 mo) ogni 25 giorni."
+
+[[facility]]
+id = "watermill"
+name = "Watermill"
+name_it = "Mulino ad acqua"
+where = "above"
+seat = ["village", "grass", "meadow"]
+rooms = []
+model = "watermill"
+needs = "Bastion.land.Water"
+build = { Coin = 90, "Bastion.Timber" = 8, "Bastion.Stone" = 4, days = 8 }
+enlarge = { Coin = 45, days = 4 }
+staff = { untrained = 2 }
+text = "Grinds the region's grain by a river: flour, and the miller's fee."
+text_it = "Macina il grano della regione lungo un fiume: farina e il compenso del mugnaio."
+  [[facility.order]]
+  id = "mill"
+  name = "Grind grain"
+  name_it = "Macina"
+  kind = "gather"
+  staff = "untrained"
+  text = "1.5 food and 0.5 gp a day for each labourer."
+  text_it = "1,5 razioni e 0,5 mo al giorno per bracciante."
+
+[[facility]]
+id = "market"
+name = "Market"
+name_it = "Mercato"
+where = "above"
+seat = ["village"]
+squares = 16
+rooms = ["yard"]
+furnish = "market"
+model = "market"
+build = { Coin = 150, "Bastion.Timber" = 10, "Bastion.Stone" = 5, days = 12 }
+enlarge = { Coin = 80, "Bastion.Timber" = 5, days = 6 }
+staff = { skilled = 1 }
+text = "Sells the bastion's surplus where the world wants it (market demand). Build it on a village tile."
+text_it = "Vende le eccedenze del bastione dove c'è domanda. Costruiscilo su una casella di villaggio."
+  [[facility.order]]
+  id = "sell"
+  name = "Sell surplus goods"
+  name_it = "Vendi le eccedenze"
+  kind = "trade"
+  staff = "skilled"
+  text = "Sells food above 100, timber, stone, iron and cloth above 20, all herbs, gems and relics, at their value, as far as demand allows."
+  text_it = "Vende cibo oltre 100, legname, pietra, ferro e stoffa oltre 20, tutte le erbe, gemme e reperti, al loro valore, finché c'è domanda."
+  [[facility.order]]
+  id = "sellstock"
+  name = "Sell crafted stock"
+  name_it = "Vendi la produzione"
+  kind = "trade"
+  staff = "skilled"
+  text = "Sells arms, armour and mounts at half their price (SRD: equipment fetches half its cost)."
+  text_it = "Vende armi, armature e cavalcature a metà prezzo (SRD: l'equipaggiamento si vende a metà)."
+
+[[facility]]
+id = "tavern"
+name = "Tavern"
+name_it = "Taverna"
+where = "above"
+seat = ["village"]
+squares = 16
+rooms = ["room"]
+furnish = "tavern"
+model = "tavern"
+build = { Coin = 150, "Bastion.Timber" = 12, days = 12 }
+enlarge = { Coin = 60, "Bastion.Timber" = 6, days = 6 }
+staff = { skilled = 1 }
+text = "Food and drink for travellers, the talk of the road, and people looking for work."
+text_it = "Cibo e bevande per i viandanti, le voci della strada e gente in cerca di lavoro."
+  [[facility.order]]
+  id = "serve"
+  name = "Serve travellers"
+  name_it = "Servi i viandanti"
+  kind = "trade"
+  staff = "skilled"
+  text = "6 gp a day for 3 food, where the region is prosperous."
+  text_it = "6 mo al giorno per 3 razioni, dove la regione è prospera."
+  [[facility.order]]
+  id = "rumours"
+  name = "Listen for rumours"
+  name_it = "Raccogli voci"
+  kind = "study"
+  staff = "skilled"
+  text = "0.5 intelligence a day: a rumour every 10 days."
+  text_it = "0,5 informazioni al giorno: una voce ogni 10 giorni."
+  [[facility.order]]
+  id = "hire"
+  name = "Find recruits"
+  name_it = "Cerca reclute"
+  kind = "recruit"
+  staff = "skilled"
+  text = "A recruit every 7 days from the people nearby."
+  text_it = "Una recluta ogni 7 giorni tra la gente vicina."
+
+[[facility]]
+id = "shrine"
+name = "Shrine"
+name_it = "Santuario"
+where = "above"
+seat = ["village", "grass", "meadow"]
+squares = 12
+rooms = ["room"]
+furnish = "chapel"
+model = "church"
+build = { Coin = 250, "Bastion.Stone" = 20, days = 20 }
+enlarge = { Coin = 100, "Bastion.Stone" = 10, days = 10 }
+staff = { skilled = 1 }
+text = "A place of worship. Its calm keeps hirelings from walking out."
+text_it = "Un luogo di culto. La sua serenità trattiene i salariati."
+  [[facility.order]]
+  id = "services"
+  name = "Offer services"
+  name_it = "Offri servizi"
+  kind = "trade"
+  staff = "skilled"
+  text = "Blessings and cures for the people nearby: 4 gp a day (SRD spellcasting services start at 30 gp)."
+  text_it = "Benedizioni e cure per la gente vicina: 4 mo al giorno (i servizi di incantesimi SRD partono da 30 mo)."
+  [[facility.order]]
+  id = "vigil"
+  name = "Keep vigil"
+  name_it = "Veglia"
+  kind = "tend"
+  staff = "skilled"
+  text = "Great calm round the shrine, and a favour every 20 days."
+  text_it = "Grande serenità intorno al santuario, e un favore ogni 20 giorni."
+
+[[facility]]
+id = "watchtower"
+name = "Watchtower"
+name_it = "Torre di guardia"
+where = "above"
+seat = ["village", "grass", "meadow", "hills", "coast", "field", "pasture"]
+squares = 4
+rooms = ["tower"]
+furnish = "watch"
+model = "watchtower"
+build = { Coin = 100, "Bastion.Stone" = 10, days = 10 }
+enlarge = { Coin = 50, "Bastion.Stone" = 5, days = 5 }
+staff = { skilled = 1 }
+defense = 4
+text = "Sees raiders coming. Build it at the edge, towards the wilds."
+text_it = "Vede arrivare i predoni. Costruiscila al margine, verso le terre selvagge."
+  [[facility.order]]
+  id = "watch"
+  name = "Keep watch"
+  name_it = "Fai la guardia"
+  kind = "patrol"
+  staff = "skilled"
+  text = "Takes danger away within 3 tiles; with a watch kept, defenders are warned of a raid (defence x1.25)."
+  text_it = "Toglie pericolo entro 3 caselle; con la guardia, i difensori sono avvisati di un'incursione (difesa x1,25)."
+
+[[facility]]
+id = "walls"
+name = "Walls"
+name_it = "Mura"
+where = "above"
+seat = ["village", "grass", "meadow", "field", "hills", "road"]
+squares = 16
+rooms = ["yard"]
+furnish = "yard"
+model = "walls"
+build = { Coin = 300, "Bastion.Stone" = 40, days = 30 }
+enlarge = { Coin = 150, "Bastion.Stone" = 20, days = 15 }
+defense = 8
+text = "A gatehouse, and walls round the village it stands in. Each tile of walls adds 8 defence."
+text_it = "Un corpo di guardia e le mura intorno al villaggio. Ogni casella di mura aggiunge 8 di difesa."
+
+[[facility]]
+id = "catapult"
+name = "Catapult tower"
+name_it = "Torre con catapulta"
+where = "above"
+seat = ["village", "grass", "meadow", "hills", "road"]
+squares = 9
+rooms = ["tower"]
+furnish = "watch"
+model = "catapult"
+requires = ["walls"]
+build = { Coin = 400, "Bastion.Timber" = 20, "Bastion.Stone" = 20, days = 20 }
+enlarge = { Coin = 200, "Bastion.Timber" = 10, days = 10 }
+staff = { skilled = 1 }
+defense = 16
+staffed = true
+text = "A tower with a catapult on the walls: 16 defence while someone mans it."
+text_it = "Una torre con catapulta sulle mura: 16 di difesa finché qualcuno la serve."
+
+[[facility]]
+id = "barracks"
+name = "Barracks"
+name_it = "Caserma"
+where = "either"
+seat = ["village", "grass", "meadow", "barracks", "wide", "large", "large_b"]
+squares = 16
+rooms = ["room"]
+furnish = "barracks"
+model = "barracks"
+build = { Coin = 180, "Bastion.Timber" = 15, days = 14 }
+enlarge = { Coin = 90, "Bastion.Timber" = 8, days = 7 }
+staff = { skilled = 1 }
+houses = 6
+text = "Houses 6 defenders for each area. A sergeant drills them or finds recruits."
+text_it = "Ospita 6 difensori per area. Un sergente li addestra o trova reclute."
+  [[facility.order]]
+  id = "drill"
+  name = "Drill the defenders"
+  name_it = "Addestra i difensori"
+  kind = "train"
+  staff = "skilled"
+  text = "1 gp a day: while they drill, defenders fight at x1.25."
+  text_it = "1 mo al giorno: finché si addestrano, i difensori combattono a x1,25."
+  [[facility.order]]
+  id = "recruit"
+  name = "Recruit"
+  name_it = "Recluta"
+  kind = "recruit"
+  staff = "skilled"
+  text = "A recruit every 4 days from the people nearby."
+  text_it = "Una recluta ogni 4 giorni tra la gente vicina."
+
+[[facility]]
+id = "archery"
+name = "Archery range"
+name_it = "Campo di tiro"
+where = "above"
+seat = ["village", "grass", "meadow", "field"]
+squares = 16
+rooms = ["yard"]
+furnish = "archery"
+model = "archery"
+requires = ["barracks"]
+build = { Coin = 120, "Bastion.Timber" = 10, days = 10 }
+enlarge = { Coin = 60, days = 5 }
+staff = { skilled = 1 }
+text = "Trains Guards into Scouts."
+text_it = "Addestra le Guardie a diventare Esploratori."
+  [[facility.order]]
+  id = "train"
+  name = "Train scouts"
+  name_it = "Addestra esploratori"
+  kind = "train"
+  staff = "skilled"
+  text = "1 gp a day; every 10 days a Guard becomes a Scout."
+  text_it = "1 mo al giorno; ogni 10 giorni una Guardia diventa Esploratore."
+
+[[facility]]
+id = "blacksmith"
+name = "Blacksmith"
+name_it = "Fabbro"
+where = "above"
+seat = ["village", "grass"]
+squares = 12
+rooms = ["room", "yard"]
+furnish = "forge"
+model = "blacksmith"
+build = { Coin = 120, "Bastion.Stone" = 8, "Bastion.Timber" = 6, days = 10 }
+enlarge = { Coin = 60, "Bastion.Stone" = 4, days = 5 }
+staff = { skilled = 2 }
+text = "Makes weapons and armour, at the SRD's pace: 10 gp of goods a day per smith from materials worth half."
+text_it = "Fa armi e armature al ritmo dell'SRD: 10 mo di merce al giorno per fabbro da materiali che valgono la metà."
+  [[facility.order]]
+  id = "arms"
+  name = "Forge weapons"
+  name_it = "Forgia armi"
+  kind = "craft"
+  staff = "skilled"
+  text = "Each smith: 10 gp of weapons a day from 4 gp and half a bar of iron."
+  text_it = "Ogni fabbro: 10 mo di armi al giorno da 4 mo e mezza barra di ferro."
+  [[facility.order]]
+  id = "armour"
+  name = "Forge armour"
+  name_it = "Forgia armature"
+  kind = "craft"
+  staff = "skilled"
+  text = "Each smith: 10 gp of armour a day from 4 gp and half a bar of iron."
+  text_it = "Ogni fabbro: 10 mo di armature al giorno da 4 mo e mezza barra di ferro."
+
+[[facility]]
+id = "harbour"
+name = "Harbour"
+name_it = "Porto"
+where = "above"
+seat = ["coast"]
+rooms = []
+model = "harbour"
+build = { Coin = 200, "Bastion.Timber" = 20, days = 16 }
+enlarge = { Coin = 100, "Bastion.Timber" = 10, days = 8 }
+staff = { untrained = 2, skilled = 1 }
+text = "A dock on the coast: fishing boats, and ships that buy cloth."
+text_it = "Un molo sulla costa: barche da pesca e navi che comprano stoffa."
+  [[facility.order]]
+  id = "fish"
+  name = "Fish"
+  name_it = "Pesca"
+  kind = "gather"
+  staff = "untrained"
+  text = "3 food a day for each fisher."
+  text_it = "3 razioni al giorno per pescatore."
+  [[facility.order]]
+  id = "ship"
+  name = "Ship cloth"
+  name_it = "Imbarca stoffa"
+  kind = "trade"
+  staff = "skilled"
+  text = "Sells cloth above 5 to passing ships at 2.4 gp a bolt."
+  text_it = "Vende la stoffa oltre 5 alle navi di passaggio a 2,4 mo la pezza."
+
+[[facility]]
+id = "well"
+name = "Well"
+name_it = "Pozzo"
+where = "above"
+seat = ["village", "grass", "meadow"]
+squares = 4
+rooms = ["yard"]
+furnish = "well"
+model = "well"
+build = { Coin = 30, "Bastion.Stone" = 4, days = 3 }
+enlarge = { Coin = 15, days = 2 }
+text = "Fresh water: a little calm, and fires are put out sooner."
+text_it = "Acqua fresca: un po' di serenità, e gli incendi si spengono prima."
+
+[[facility]]
+id = "digsite"
+name = "Dig site"
+name_it = "Scavo"
+where = "above"
+seat = ["village", "grass", "meadow", "ruins"]
+rooms = []
+model = "digsite"
+needs = "Bastion.land.Ruins"
+build = { Coin = 40, days = 4 }
+enlarge = { Coin = 20, days = 2 }
+staff = { untrained = 2 }
+text = "Digs the ruins beside it for relics and lore."
+text_it = "Scava le rovine accanto in cerca di reperti e sapere."
+  [[facility.order]]
+  id = "excavate"
+  name = "Excavate"
+  name_it = "Scava"
+  kind = "gather"
+  staff = "untrained"
+  text = "1 gp of relics and 0.1 lore a day for each digger."
+  text_it = "1 mo di reperti e 0,1 di sapere al giorno per scavatore."
+
+# ---------------------------------------------------------------------------------------------
+# Below ground
+
+[[facility]]
+id = "storeroom"
+name = "Storeroom"
+name_it = "Magazzino"
+where = "below"
+seat = ["small", "small_b", "cornerroom", "wide", "wide_b", "large", "large_b"]
+squares = 9
+rooms = ["room"]
+furnish = "storeroom"
+build = { Coin = 40, "Bastion.Timber" = 4, days = 4 }
+enlarge = { Coin = 20, days = 2 }
+text = "Room for 100 more of each kind of goods for each area. Goods beyond what the bastion can keep spoil."
+text_it = "Spazio per altri 100 di ogni merce per area. Le merci oltre la capienza si guastano."
+
+[[facility]]
+id = "vault"
+name = "Vault"
+name_it = "Caveau"
+where = "below"
+seat = ["vault"]
+squares = 6
+rooms = ["room"]
+furnish = "vault"
+unique = true
+build = { Coin = 150, "Bastion.Stone" = 10, "Bastion.Iron" = 4, days = 10 }
+enlarge = { Coin = 75, days = 5 }
+text = "Raiders who break in carry off far less coin. Coin kept here earns a little."
+text_it = "I predoni che entrano portano via molte meno monete. Le monete custodite rendono un poco."
+
+[[facility]]
+id = "forge"
+name = "Forge"
+name_it = "Fucina"
+where = "below"
+seat = ["forge"]
+squares = 12
+rooms = ["room"]
+furnish = "forge"
+build = { Coin = 160, "Bastion.Stone" = 10, days = 12 }
+enlarge = { Coin = 80, days = 6 }
+staff = { skilled = 2 }
+text = "A deep forge: weapons and armour, as the blacksmith makes them."
+text_it = "Una fucina profonda: armi e armature, come il fabbro."
+  [[facility.order]]
+  id = "arms"
+  name = "Forge weapons"
+  name_it = "Forgia armi"
+  kind = "craft"
+  staff = "skilled"
+  text = "Each smith: 10 gp of weapons a day from 4 gp and half a bar of iron."
+  text_it = "Ogni fabbro: 10 mo di armi al giorno da 4 mo e mezza barra di ferro."
+  [[facility.order]]
+  id = "armour"
+  name = "Forge armour"
+  name_it = "Forgia armature"
+  kind = "craft"
+  staff = "skilled"
+  text = "Each smith: 10 gp of armour a day from 4 gp and half a bar of iron."
+  text_it = "Ogni fabbro: 10 mo di armature al giorno da 4 mo e mezza barra di ferro."
+
+[[facility]]
+id = "kitchen"
+name = "Kitchen"
+name_it = "Cucina"
+where = "below"
+seat = ["kitchen"]
+squares = 9
+rooms = ["room"]
+furnish = "kitchen"
+build = { Coin = 80, "Bastion.Stone" = 6, days = 6 }
+enlarge = { Coin = 40, days = 3 }
+staff = { skilled = 1 }
+text = "Hot meals: calm all round, and nothing wasted."
+text_it = "Pasti caldi: serenità per tutti, e nulla va sprecato."
+  [[facility.order]]
+  id = "cook"
+  name = "Cook for the household"
+  name_it = "Cucina per tutti"
+  kind = "tend"
+  staff = "skilled"
+  text = "6 food a day become calm through the cellars and keep."
+  text_it = "6 razioni al giorno diventano serenità per sotterranei e mastio."
+
+[[facility]]
+id = "hall"
+name = "Feasting hall"
+name_it = "Sala dei banchetti"
+where = "below"
+seat = ["feast", "large", "large_b"]
+squares = 20
+rooms = ["room"]
+furnish = "hall"
+build = { Coin = 200, "Bastion.Stone" = 10, "Bastion.Timber" = 10, days = 14 }
+enlarge = { Coin = 100, days = 7 }
+staff = { skilled = 1 }
+text = "Feasts for neighbours and allies."
+text_it = "Banchetti per vicini e alleati."
+  [[facility.order]]
+  id = "feast"
+  name = "Hold feasts"
+  name_it = "Dai banchetti"
+  kind = "host"
+  staff = "skilled"
+  text = "4 gp and 10 food a day: a favour every 4 days, calm, and renown abroad."
+  text_it = "4 mo e 10 razioni al giorno: un favore ogni 4 giorni, serenità e fama."
+
+[[facility]]
+id = "prison"
+name = "Prison"
+name_it = "Prigione"
+where = "below"
+seat = ["prison"]
+squares = 9
+rooms = ["room"]
+furnish = "prison"
+build = { Coin = 120, "Bastion.Iron" = 6, "Bastion.Stone" = 6, days = 10 }
+enlarge = { Coin = 60, days = 5 }
+staff = { skilled = 1 }
+text = "Holds raiders taken when an attack is routed. Without it, captives are let go."
+text_it = "Tiene i predoni catturati quando un attacco è respinto. Senza, i prigionieri vengono liberati."
+  [[facility.order]]
+  id = "question"
+  name = "Question captives"
+  name_it = "Interroga i prigionieri"
+  kind = "study"
+  staff = "skilled"
+  text = "Intelligence from captives: 0.5 a day while there are any."
+  text_it = "Informazioni dai prigionieri: 0,5 al giorno finché ce ne sono."
+  [[facility.order]]
+  id = "ransom"
+  name = "Ransom captives"
+  name_it = "Riscatta i prigionieri"
+  kind = "trade"
+  staff = "skilled"
+  text = "A captive ransomed every 20 days, for 50 gp."
+  text_it = "Un prigioniero riscattato ogni 20 giorni, per 50 mo."
+
+[[facility]]
+id = "chapel"
+name = "Chapel"
+name_it = "Cappella"
+where = "below"
+seat = ["chapel", "shrine"]
+squares = 12
+rooms = ["room"]
+furnish = "chapel"
+build = { Coin = 200, "Bastion.Stone" = 10, days = 16 }
+enlarge = { Coin = 80, days = 8 }
+staff = { skilled = 1 }
+text = "Hallowed ground below: calm, and the restless dead keep away."
+text_it = "Terra consacrata nei sotterranei: serenità, e i morti inquieti stanno lontani."
+  [[facility.order]]
+  id = "vigil"
+  name = "Keep vigil"
+  name_it = "Veglia"
+  kind = "tend"
+  staff = "skilled"
+  text = "Great calm round the chapel, and a favour every 20 days."
+  text_it = "Grande serenità intorno alla cappella, e un favore ogni 20 giorni."
+  [[facility.order]]
+  id = "services"
+  name = "Offer services"
+  name_it = "Offri servizi"
+  kind = "trade"
+  staff = "skilled"
+  text = "Blessings and cures for the people nearby: 4 gp a day."
+  text_it = "Benedizioni e cure per la gente vicina: 4 mo al giorno."
+
+[[facility]]
+id = "library"
+name = "Library"
+name_it = "Biblioteca"
+where = "below"
+seat = ["library", "wide_b", "wide"]
+squares = 16
+rooms = ["room"]
+furnish = "library"
+build = { Coin = 180, "Bastion.Timber" = 8, days = 14 }
+enlarge = { Coin = 90, days = 7 }
+staff = { skilled = 2 }
+text = "Books and scribes: lore, and scrolls copied for the party."
+text_it = "Libri e scrivani: sapere, e pergamene copiate per il gruppo."
+  [[facility.order]]
+  id = "study"
+  name = "Study"
+  name_it = "Studia"
+  kind = "study"
+  staff = "skilled"
+  text = "0.4 lore a day for each scholar."
+  text_it = "0,4 di sapere al giorno per studioso."
+  [[facility.order]]
+  id = "scrolls"
+  name = "Copy scrolls"
+  name_it = "Copia pergamene"
+  kind = "craft"
+  staff = "skilled"
+  text = "Each scribe: a Spell Scroll (Level 1) a day for 25 gp (SRD: 25 gp, 1 day)."
+  text_it = "Ogni scrivano: una Pergamena magica (1° livello) al giorno per 25 mo (SRD: 25 mo, 1 giorno)."
+
+[[facility]]
+id = "crypt"
+name = "Crypt"
+name_it = "Cripta"
+where = "below"
+seat = ["wide_b", "coffins", "ossuary", "small", "small_b"]
+squares = 9
+rooms = ["cellar"]
+furnish = "crypt"
+build = { Coin = 60, "Bastion.Stone" = 6, days = 6 }
+enlarge = { Coin = 30, days = 3 }
+staff = { skilled = 1 }
+text = "The bastion's dead rest here, and those who tend them read the signs."
+text_it = "Qui riposano i morti del bastione, e chi li custodisce legge i segni."
+  [[facility.order]]
+  id = "rites"
+  name = "Perform the rites"
+  name_it = "Celebra i riti"
+  kind = "study"
+  staff = "skilled"
+  text = "Calm nearby, and every 10 days an omen that foretells the next turn's event."
+  text_it = "Serenità vicino, e ogni 10 giorni un presagio che svela l'evento del turno dopo."
+
+[[facility]]
+id = "mine"
+name = "Deep mine"
+name_it = "Miniera profonda"
+where = "below"
+seat = ["mine"]
+squares = 9
+rooms = ["cellar"]
+furnish = "mine"
+build = { Coin = 150, "Bastion.Timber" = 10, days = 12 }
+enlarge = { Coin = 75, "Bastion.Timber" = 5, days = 6 }
+staff = { untrained = 3 }
+text = "Seams under the bastion: iron, stone and gems."
+text_it = "Vene sotto il bastione: ferro, pietra e gemme."
+  [[facility.order]]
+  id = "dig"
+  name = "Work the seams"
+  name_it = "Lavora le vene"
+  kind = "gather"
+  staff = "untrained"
+  text = "For each miner, a day: 0.8 iron, 0.4 stone and 0.4 gp of gems."
+  text_it = "Per minatore, al giorno: 0,8 ferro, 0,4 pietra e 0,4 mo di gemme."
+
+[[facility]]
+id = "lake"
+name = "Fishpond"
+name_it = "Peschiera"
+where = "below"
+seat = ["lake"]
+squares = 9
+rooms = ["cellar"]
+furnish = "pool"
+build = { Coin = 40, days = 4 }
+enlarge = { Coin = 20, days = 2 }
+staff = { untrained = 2 }
+text = "Blind white fish from the underground lake, all year round."
+text_it = "Pesci bianchi e ciechi dal lago sotterraneo, tutto l'anno."
+  [[facility.order]]
+  id = "fish"
+  name = "Fish"
+  name_it = "Pesca"
+  kind = "gather"
+  staff = "untrained"
+  text = "2.5 food a day for each fisher."
+  text_it = "2,5 razioni al giorno per pescatore."
+
+[[facility]]
+id = "grove"
+name = "Mushroom grove"
+name_it = "Fungaia"
+where = "below"
+seat = ["grove"]
+squares = 9
+rooms = ["cellar"]
+furnish = "grove"
+build = { Coin = 30, days = 3 }
+enlarge = { Coin = 15, days = 2 }
+staff = { untrained = 2 }
+text = "Mushrooms in the dark: food and herbs whatever the season."
+text_it = "Funghi al buio: cibo ed erbe in ogni stagione."
+  [[facility.order]]
+  id = "tend"
+  name = "Tend the beds"
+  name_it = "Cura le aiuole"
+  kind = "gather"
+  staff = "untrained"
+  text = "1.5 food and 1 herb a day for each grower."
+  text_it = "1,5 razioni e 1 erba al giorno per coltivatore."
+
+[[facility]]
+id = "grotto"
+name = "Crystal grotto"
+name_it = "Grotta di cristalli"
+where = "below"
+seat = ["grotto"]
+squares = 9
+rooms = ["cellar"]
+furnish = "grotto"
+build = { Coin = 80, days = 6 }
+enlarge = { Coin = 40, days = 3 }
+staff = { skilled = 1 }
+text = "Glowing crystals: something to study, and something to sell."
+text_it = "Cristalli luminosi: qualcosa da studiare e qualcosa da vendere."
+  [[facility.order]]
+  id = "study"
+  name = "Study the light"
+  name_it = "Studia la luce"
+  kind = "study"
+  staff = "skilled"
+  text = "0.6 lore a day."
+  text_it = "0,6 di sapere al giorno."
+  [[facility.order]]
+  id = "cut"
+  name = "Cut crystals"
+  name_it = "Taglia cristalli"
+  kind = "gather"
+  staff = "skilled"
+  text = "3 gp of gems a day."
+  text_it = "3 mo di gemme al giorno."
+
+[[facility]]
+id = "armoury"
+name = "Armoury"
+name_it = "Armeria"
+where = "below"
+seat = ["wide", "small", "small_b", "cornerroom"]
+squares = 9
+rooms = ["room"]
+furnish = "armoury"
+build = { Coin = 100, "Bastion.Stone" = 6, days = 8 }
+enlarge = { Coin = 50, days = 4 }
+text = "Racks for the bastion's arms: defenders fight at x1.5 when there are 15 gp of weapons and 45 gp of armour in stock for each (up to 6 for each area)."
+text_it = "Rastrelliere per le armi del bastione: i difensori combattono a x1,5 se in magazzino ci sono 15 mo di armi e 45 mo di armature per ciascuno (fino a 6 per area)."
+
+[[facility]]
+id = "guardroom"
+name = "Guardroom"
+name_it = "Corpo di guardia"
+where = "below"
+seat = ["cornerroom", "small", "small_b"]
+squares = 6
+rooms = ["room", "tower"]
+furnish = "armoury"
+build = { Coin = 60, "Bastion.Stone" = 4, days = 5 }
+enlarge = { Coin = 30, days = 3 }
+houses = 2
+defense = 4
+text = "Watches the cellars against what comes up from below. Houses 2 defenders."
+text_it = "Sorveglia i sotterranei contro ciò che sale dal profondo. Ospita 2 difensori."
+
+# ---------------------------------------------------------------------------------------------
+# Defenders: creatures of the SRD (srd52-lite) that a bastion can hire. Threat is the creature's
+# XP divided by [engine] threat_xp. `hire` is paid once (a mastiff is bought); pay is in
+# economy.gbx (Bastion.defender.<id>).
+
+[[defender]]
+id = "guard"
+creature = "srd.guard"
+hire = 2
+text = "A skilled hireling at the SRD's minimum pay: 2 gp a day."
+[[defender]]
+id = "acolyte"
+creature = "srd.priest-acolyte"
+hire = 2
+requires = ["shrine", "chapel"]
+text = "2 gp a day. Needs a shrine or a chapel."
+[[defender]]
+id = "scout"
+creature = "srd.scout"
+hire = 3
+requires = ["archery"]
+text = "3 gp a day. Trained at the archery range, or hired once there is one."
+[[defender]]
+id = "veteran"
+creature = "srd.warrior-veteran"
+hire = 10
+requires = ["barracks"]
+text = "An expert, paid above the minimum: 10 gp a day. Needs barracks."
+[[defender]]
+id = "knight"
+creature = "srd.knight"
+hire = 12
+requires = ["barracks", "woolshed"]
+text = "12 gp a day, with a warhorse from the stables. Needs barracks and stables."
+[[defender]]
+id = "captain"
+creature = "srd.guard-captain"
+hire = 15
+requires = ["barracks"]
+unique = true
+text = "15 gp a day: one to lead the rest."
+[[defender]]
+id = "mastiff"
+creature = "srd.mastiff"
+hire = 25
+recruit = false
+text = "Bought for 25 gp (SRD), fed 5 cp a day."

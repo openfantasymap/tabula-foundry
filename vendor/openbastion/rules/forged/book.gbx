@@ -1,0 +1,82 @@
+# Crew and Lair (Forged in the Dark): GlassBox rules for the lair's rooms (as the rules editor writes them).
+# A room counts a day of standing (log Facilities), which a world host may read; the crew's own rules are in crew.toml.
+
+unitRule lair-stands
+    appliesTo Book.lair
+    log Facilities 1
+end
+
+unitRule quarters-stands
+    appliesTo Book.quarters
+    log Facilities 1
+end
+
+unitRule workshop-stands
+    appliesTo Book.workshop
+    log Facilities 1
+end
+
+unitRule vault-stands
+    appliesTo Book.vault
+    log Facilities 1
+end
+
+unitRule alarms-stands
+    appliesTo Book.alarms
+    log Facilities 1
+end
+
+unitRule hidden-entrance-stands
+    appliesTo Book.hidden-entrance
+    log Facilities 1
+end
+
+unitRule study-stands
+    appliesTo Book.study
+    log Facilities 1
+end
+
+unitRule sparring-room-stands
+    appliesTo Book.sparring-room
+    log Facilities 1
+end
+
+unitRule quiet-room-stands
+    appliesTo Book.quiet-room
+    log Facilities 1
+end
+
+unitRule practice-room-stands
+    appliesTo Book.practice-room
+    log Facilities 1
+end
+
+unitRule carriage-house-stands
+    appliesTo Book.carriage-house
+    log Facilities 1
+end
+
+unitRule boat-house-stands
+    appliesTo Book.boat-house
+    log Facilities 1
+end
+
+unitRule gambling-den-stands
+    appliesTo Book.gambling-den
+    log Facilities 1
+end
+
+unitRule fighting-pit-stands
+    appliesTo Book.fighting-pit
+    log Facilities 1
+end
+
+unitRule infirmary-stands
+    appliesTo Book.infirmary
+    log Facilities 1
+end
+
+unitRule fence-room-stands
+    appliesTo Book.fence-room
+    log Facilities 1
+end

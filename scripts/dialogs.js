@@ -2,8 +2,8 @@
 // advance time, invite a player. Each one has a way out (Cancel or Close) at every step.
 import { invite as makeInvite } from '../vendor/tabula/index.js';
 import { bookFor } from './core/sheets.js';
-import { deviceSignIn, windowSignIn, pasteToken, signOut, describeToken, callbackUrl } from './auth.js';
-import { MODULE, get, set } from './settings.js';
+import { deviceSignIn, windowSignIn, pasteToken, signOut, describeToken, callbackUrl, currentToken } from './auth.js';
+import { MODULE, get, set, clientId } from './settings.js';
 import { L, esc } from './i18n.js';
 
 const D = () => foundry.applications.api.DialogV2;
@@ -14,7 +14,8 @@ const field = (form, name) => form?.elements?.namedItem(name);
 async function choose({ title, content, buttons, render, width = 460 }) {
   return D().wait({
     window: { title, icon: 'fa-solid fa-people-group' },
-    position: { width },
+    // Room for every button on one line (Foundry's buttons do not shrink below their labels).
+    position: { width: Math.max(width, 175 * buttons.length + 50) },
     content: `<div class="tabula-dialog">${content}</div>`,
     buttons,
     rejectClose: false,
@@ -41,7 +42,11 @@ export async function signIn(app) {
       { action: 'close', label: L('Dialog.Close'), icon: 'fa-solid fa-xmark' },
     ],
   });
-  const auth = { issuer: get('issuer'), clientId: get('clientId') };
+  const auth = { issuer: get('issuer'), clientId: clientId() };
+  return signInWith(app, choice, auth);
+}
+
+async function signInWith(app, choice, auth) {
   try {
     if (choice === 'code') await codeSignIn(auth);
     else if (choice === 'window') await windowSignIn(auth);
@@ -52,9 +57,30 @@ export async function signIn(app) {
     app.signedInChanged();
   } catch (e) {
     if (e.code === 'cancelled') return;
-    const hint = e.code === 'device-off' ? L('SignIn.DeviceOff') : e.code === 'insecure' ? L('SignIn.Insecure') : '';
+    if (e.code === 'device-off') { const next = await deviceOffDialog(auth); if (next) await signInWith(app, next, auth); return; }
+    const hint = e.code === 'insecure' ? L('SignIn.Insecure') : '';
     ui.notifications.error(`${L('SignIn.Failed', { why: e.message })} ${hint}`, { permanent: !!hint });
   }
+}
+
+/**
+ * The identity provider refuses sign-in with a code for this application (Zitadel's
+ * `unauthorized_client`): say so plainly, what an administrator turns on, and the other ways.
+ */
+async function deviceOffDialog(auth) {
+  const r = await choose({
+    title: L('SignIn.DeviceOffTitle'),
+    width: 520,
+    content: `<p class="tabula-notice"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(L('SignIn.DeviceOffWhat'))}</p>
+      <p>${esc(L('SignIn.DeviceOffAdmin', { app: auth.clientId }))}</p>
+      <p>${esc(L('SignIn.DeviceOffMeanwhile'))}</p>`,
+    buttons: [
+      { action: 'paste', label: L('SignIn.PasteTitle'), icon: 'fa-solid fa-paste', default: true },
+      { action: 'window', label: L('SignIn.WindowTitle'), icon: 'fa-solid fa-window-restore' },
+      { action: 'close', label: L('Dialog.Close'), icon: 'fa-solid fa-xmark' },
+    ],
+  });
+  return r === 'paste' || r === 'window' ? r : null;
 }
 
 /** The code to approve, shown while the module waits; Cancel stops waiting. */
@@ -83,7 +109,8 @@ async function codeSignIn(auth) {
   try {
     return await run;
   } finally {
-    await waiting.catch(() => {});
+    // The dialog shows once the code came; a refusal before that shows none.
+    await Promise.race([waiting, new Promise((r) => setTimeout(r, 50))]);
     try { if (dlg?.rendered) await dlg.close(); } catch { /* closed */ }
   }
 }
@@ -91,7 +118,13 @@ async function codeSignIn(auth) {
 async function pasteDialog() {
   const r = await choose({
     title: L('SignIn.PasteTitle'),
-    content: `<div class="tabula-form"><p>${esc(L('SignIn.PasteHelp'))}</p><textarea name="token" rows="5" placeholder="eyJ…"></textarea></div>`,
+    width: 520,
+    content: `<div class="tabula-form"><p>${esc(L('SignIn.PasteHelp'))}</p><textarea name="token" rows="5" placeholder="eyJ…"></textarea>
+      <details class="tabula-howto"><summary>${esc(L('SignIn.HowTitle'))}</summary><ol>
+        <li>${esc(L('SignIn.How1'))}</li><li>${esc(L('SignIn.How2'))}</li>
+        <li>${esc(L('SignIn.How3'))}<br><code class="tabula-code-line">copy(localStorage.getItem('zitadel:id_token').replaceAll('"', ''))</code></li>
+        <li>${esc(L('SignIn.How4'))}</li></ol>
+        <p class="tabula-hint">${esc(L('SignIn.HowSoon'))}</p></details></div>`,
     buttons: [
       { action: 'ok', label: L('SignIn.Use'), icon: 'fa-solid fa-check', default: true, callback: (ev, b, d) => field(formOf(b, d), 'token')?.value || '' },
       { action: 'cancel', label: L('Dialog.Cancel'), icon: 'fa-solid fa-xmark' },
@@ -104,20 +137,52 @@ async function pasteDialog() {
 
 // ------------------------------------------------------------------ the party
 
+/**
+ * The parties of the signed-in user on `server` (Lilienstern's `GET /tabula/parties?mine=1`):
+ * [{ id, name, model, ruleset, role, seats, players }], or null when the server has no such route
+ * (an older server) or cannot be reached.
+ */
+export async function myParties(server, token) {
+  try {
+    const r = await fetch(`${server.replace(/\/+$/, '')}/tabula/parties?mine=1`, { headers: { authorization: `Bearer ${token}` } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j.parties) ? j.parties : null;
+  } catch { return null; }
+}
+
+/** The picker's choices: the server's list of the user's parties, else those linked before here. */
+export function partyChoices(mine, known, current, model) {
+  const seen = new Set();
+  const out = [];
+  for (const p of mine || []) {
+    seen.add(p.id);
+    out.push({ id: p.id, name: p.name || p.id, role: p.role, model: p.model, master: p.role === 'master', other: !!model && p.model !== model, selected: p.id === current });
+  }
+  for (const p of known || []) if (!seen.has(p.id) && !mine) out.push({ id: p.id, name: p.name || p.id, role: '', model: '', master: true, other: false, selected: p.id === current });
+  return out;
+}
+
 export async function linkParty(app) {
   if (!describeToken(get('token'))?.valid) { ui.notifications.warn(L('Link.SignInFirst')); return signIn(app); }
   const party = get('party') || {};
   const server = get('server');
   const known = (get('known') || []).filter((p) => p.server === server.replace(/\/+$/, ''));
   const book = bookFor(game.system.id);
-  const options = known.map((p) => `<option value="${esc(p.id)}" ${p.id === party.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.id)})</option>`).join('');
+  const token = await currentToken({ issuer: get('issuer'), clientId: clientId() });
+  const mine = token ? await myParties(server, token) : null;
+  const choices = partyChoices(mine, known, party.id, book?.model.id || null);
+  const label = (p) => `${p.name} · ${p.role ? L(p.role === 'master' ? 'Link.RoleMaster' : 'Link.RolePlayer') : L('Link.LinkedBefore')}${p.model ? ` · ${p.model}` : ''} (${p.id})`;
+  const options = choices.map((p) => `<option value="${esc(p.id)}" ${p.selected ? 'selected' : ''} ${p.master ? '' : 'disabled'}>${esc(label(p))}</option>`).join('');
+  const pickerHint = mine === null ? L('Link.PickerOld') : choices.some((p) => !p.master) ? L('Link.PickerPlayer') : '';
   const r = await choose({
     title: L('Link.Title'),
     width: 520,
     content: `<div class="tabula-form">
       <p>${esc(L('Link.Intro'))}</p>
       <div class="form-group"><label>${esc(L('Link.Server'))}</label><input type="url" name="server" value="${esc(server)}"></div>
-      ${known.length ? `<div class="form-group"><label>${esc(L('Link.Known'))}</label><select name="known"><option value="">—</option>${options}</select></div>` : ''}
+      ${choices.length ? `<div class="form-group"><label>${esc(L(mine ? 'Link.Mine' : 'Link.Known'))}</label><select name="known" ${choices.length <= 6 ? `size="${choices.length + 1}"` : ''}><option value="">—</option>${options}</select></div>` : `<p class="tabula-hint">${esc(L(mine ? 'Link.NoParties' : 'Link.PickerOld'))}</p>`}
+      ${choices.length && pickerHint ? `<p class="tabula-hint">${esc(pickerHint)}</p>` : ''}
       <div class="form-group"><label>${esc(L('Link.ById'))}</label><input type="text" name="pid" value="${esc(party.id || '')}" placeholder="p-…"></div>
       <p class="tabula-hint">${esc(L('Link.ByIdHint'))}</p>
       <hr><p><strong>${esc(L('Link.NewTitle'))}</strong> ${esc(L('Link.NewHint', { model: book?.model.id || game.system.id }))}</p>
@@ -291,7 +356,7 @@ export async function sendHandout(app) {
       <div class="form-group"><label>${esc(L('Handout.Which'))}</label><select name="entry">${entries.map((j) => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></div>
       <fieldset><legend>${esc(L('Handout.ToWhom'))}</legend>
         <label class="tabula-check-row"><input type="radio" name="to" value="all" checked> ${esc(L('Handout.Everyone'))}</label>
-        ${st.seats.map((s) => `<label class="tabula-check-row"><input type="checkbox" name="seat" value="${esc(s.seat)}"> ${esc(names.seat(s.seat))} <span class="tabula-sub">(${esc(s.user)})</span></label>`).join('')}
+        ${st.seats.map((s) => `<label class="tabula-check-row"><input type="checkbox" name="seat" value="${esc(s.seat)}"> ${esc(names.seat(s.seat))} <span class="tabula-sub">(${esc(s.user)} · ${esc(L((st.keys?.[s.user] || []).length ? 'Handout.HasKeys' : 'Handout.NoKeys', { n: (st.keys?.[s.user] || []).length }))})</span></label>`).join('')}
       </fieldset><p class="tabula-hint">${esc(L('Handout.SealHint'))}</p></div>`,
     buttons: [
       { action: 'send', label: L('Handout.Send'), icon: 'fa-solid fa-paper-plane', default: true, callback: (ev, b, d) => {
@@ -310,4 +375,108 @@ export async function sendHandout(app) {
   const text = (d.textContent || '').trim() || j.name;
   await w.sendHandout({ title: j.name, text, html, seats: r.seats.length ? r.seats : null });
   ui.notifications.info(L('Notify.HandoutSent', { title: j.name }));
+}
+
+// ------------------------------------------------------------------ bastions
+
+const bastionOf = (id) => (get('view')?.bastions || []).find((b) => b.id === id) || null;
+
+/**
+ * An order to one facility of a bastion: the GM's is committed at once (after a trial on the
+ * bastion); a player's goes to the GM's Pending list, and is committed as their character's when
+ * the GM accepts it.
+ */
+export async function orderBastion(app, holding, fid) {
+  const b = bastionOf(holding);
+  const f = b?.facilities.find((x) => x.id === fid);
+  if (!f) return;
+  if (!f.orders.length) { ui.notifications.warn(L('Bastion.NoOrders', { name: f.name })); return; }
+  const isGM = game.user.isGM;
+  const opts = f.orders.map((o) => `<option value="${esc(o.id)}" ${o.id === f.order ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+  const outcomes = (id) => f.orders.find((o) => o.id === id)?.options || [];
+  const r = await choose({
+    title: L(isGM ? 'Bastion.GiveOrder' : 'Bastion.ProposeOrder'),
+    width: 460,
+    content: `<div class="tabula-form"><p><strong>${esc(f.name)}</strong>${f.ownerName ? ` <span class="tabula-sub">(${esc(f.ownerName)})</span>` : ''} · ${esc(f.statusText)}</p>
+      <p class="tabula-hint">${esc(L(isGM ? 'Bastion.OrderIntroGM' : 'Bastion.OrderIntroPlayer'))}</p>
+      <div class="form-group"><label>${esc(L('Bastion.Order'))}</label><select name="order"><option value="">${esc(L('Bastion.NoOrder'))}</option>${opts}</select></div>
+      <div class="form-group tabula-option"><label>${esc(L('Bastion.Option'))}</label><select name="option"></select></div></div>`,
+    render: (el) => {
+      const sel = el?.querySelector('select[name="order"]');
+      const opt = el?.querySelector('select[name="option"]');
+      const fill = () => {
+        const list = outcomes(sel.value);
+        opt.innerHTML = list.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+        opt.closest('.tabula-option').hidden = !list.length;
+      };
+      if (sel && opt) { sel.addEventListener('change', fill); fill(); }
+    },
+    buttons: [
+      { action: 'go', label: L(isGM ? 'Bastion.Give' : 'Bastion.Propose'), icon: 'fa-solid fa-chess-rook', default: true, callback: (ev, btn, d) => { const fm = formOf(btn, d); return { order: field(fm, 'order').value, option: field(fm, 'option')?.value || '' }; } },
+      { action: 'cancel', label: L('Dialog.Cancel'), icon: 'fa-solid fa-xmark' },
+    ],
+  });
+  if (!r || typeof r !== 'object') return;
+  const order = { op: 'order', fid, order: r.order || null, ...(r.option && outcomes(r.order).length ? { option: r.option } : {}) };
+  if (isGM) {
+    await app.writer.orderBastion(holding, order);
+    ui.notifications.info(L('Bastion.OrderGiven', { name: f.name }));
+  } else {
+    app.proposeOrder(holding, order);
+    ui.notifications.info(L('Bastion.OrderProposed', { name: f.name }));
+  }
+}
+
+/** (The GM) A crew's score: how it went, its payoff and heat (previewed by the crew's rules). */
+export async function scoreHappened(app, holding) {
+  const w = app.writer;
+  const r0 = w?.bastions.get(holding);
+  if (!r0?.state?.crew) return;
+  const { scoreText } = await import('./bastion.js');
+  const read = (el) => {
+    const v = (n) => el.querySelector(`[name="${n}"]`);
+    return {
+      outcome: el.querySelector('input[name="outcome"]:checked')?.value || 'success',
+      target_tier: Number(v('tier').value), quiet: v('quiet').checked, coin: Number(v('coin').value),
+      exposure: Number(v('exposure').value), high_profile: v('profile').checked, hostile_turf: v('turf').checked, killing: v('killing').checked,
+      crew_xp: Number(v('xp').value), entangle: v('entangle').checked,
+    };
+  };
+  const sel = (name, list, def) => `<select name="${name}">${list.map(([v, l]) => `<option value="${v}" ${v === def ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const scores = (w.model.calendar?.units || []).some((u) => u.id === 'score');
+  const res = await choose({
+    title: L('Bastion.ScoreTitle'),
+    width: 520,
+    content: `<div class="tabula-form tabula-score"><p class="tabula-hint">${esc(L('Bastion.ScoreIntro'))}</p>
+      <fieldset><legend>${esc(L('Bastion.ScoreHow'))}</legend>
+        <label class="tabula-check-row"><input type="radio" name="outcome" value="success" checked> ${esc(L('Bastion.ScoreSuccess'))}</label>
+        <label class="tabula-check-row"><input type="radio" name="outcome" value="failure"> ${esc(L('Bastion.ScoreFailure'))}</label>
+        <label class="tabula-check-row"><input type="radio" name="outcome" value="none"> ${esc(L('Bastion.ScoreNone'))}</label></fieldset>
+      <div class="form-group"><label>${esc(L('Bastion.ScoreTier'))}</label>${sel('tier', [0, 1, 2, 3, 4, 5, 6].map((x) => [x, String(x)]), 0)}</div>
+      <div class="form-group"><label>${esc(L('Bastion.ScoreCoin'))}</label>${sel('coin', [0, 2, 4, 6, 8, 10, 12, 16].map((x) => [x, String(x)]), 6)}</div>
+      <label class="tabula-check-row"><input type="checkbox" name="quiet"> ${esc(L('Bastion.ScoreQuiet'))}</label>
+      <div class="form-group"><label>${esc(L('Bastion.ScoreExposure'))}</label>${sel('exposure', [[0, '0'], [2, '2'], [4, '4'], [6, '6']], 2)}</div>
+      <label class="tabula-check-row"><input type="checkbox" name="profile"> ${esc(L('Bastion.ScoreProfile'))}</label>
+      <label class="tabula-check-row"><input type="checkbox" name="turf"> ${esc(L('Bastion.ScoreTurf'))}</label>
+      <label class="tabula-check-row"><input type="checkbox" name="killing"> ${esc(L('Bastion.ScoreKilling'))}</label>
+      <div class="form-group"><label>${esc(L('Bastion.ScoreXp'))}</label>${sel('xp', [0, 1, 2, 3, 4, 5, 6, 7, 8].map((x) => [x, String(x)]), 0)}</div>
+      <label class="tabula-check-row"><input type="checkbox" name="entangle" checked> ${esc(L('Bastion.ScoreEntangle'))}</label>
+      ${scores ? `<label class="tabula-check-row"><input type="checkbox" name="advance" checked> ${esc(L('Bastion.ScoreAdvance'))}</label>` : ''}
+      <p class="tabula-preview"></p></div>`,
+    render: (el) => {
+      const form = el?.querySelector('.tabula-score');
+      const out = form?.querySelector('.tabula-preview');
+      if (!form || !out) return;
+      const upd = () => { try { out.textContent = scoreText(w.bastions.get(holding), read(form)); } catch (e) { out.textContent = e.message; } };
+      form.addEventListener('change', upd);
+      upd();
+    },
+    buttons: [
+      { action: 'go', label: L('Bastion.ScoreGo'), icon: 'fa-solid fa-mask', default: true, callback: (ev, btn, d) => { const fm = formOf(btn, d); return { cmd: read(fm), advance: !!fm.querySelector('[name="advance"]')?.checked }; } },
+      { action: 'cancel', label: L('Dialog.Cancel'), icon: 'fa-solid fa-xmark' },
+    ],
+  });
+  if (!res || typeof res !== 'object') return;
+  await w.scoreHappened(holding, res.cmd, { advance: res.advance });
+  ui.notifications.info(L('Bastion.ScoreSent'));
 }

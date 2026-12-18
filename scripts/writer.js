@@ -10,13 +10,26 @@ import { effectsOn } from '../vendor/aotm/holder.js';
 import { bookFor, planFor, emptyPlan } from './core/sheets.js';
 import { describeEntry } from './core/describe.js';
 import { adapterFor } from './systems/index.js';
-import { MODULE, get, set, on } from './settings.js';
+import { MODULE, get, set, on, clientId } from './settings.js';
 import { currentToken, describeToken } from './auth.js';
 import { L } from './i18n.js';
 import * as cards from './cards.js';
 import * as handouts from './handouts.js';
+import { Bastions, loadRules, useLanguage, DM } from './bastion.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// OpenBastion's rules, read once from the module's vendor/openbastion (a few hundred KB).
+let rulesLoad = null;
+export function bastionRules(read = null) {
+  rulesLoad ||= (async () => {
+    const base = `modules/${MODULE}/vendor/openbastion/`;
+    const url = (p) => (globalThis.foundry?.utils?.getRoute ? foundry.utils.getRoute(base + p) : base + p);
+    useLanguage(game.i18n?.lang);
+    return loadRules(read || (async (p) => { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); }));
+  })().catch((e) => { console.warn('tabula: OpenBastion\'s rules could not be loaded: no Bastion view', e); return null; });
+  return rulesLoad;
+}
 const HISTORY = 40;
 
 /** A short tag for this world, in entry ids (so a change made in this world is known as such). */
@@ -31,6 +44,24 @@ const rand = (n = 10) => Array.from(globalThis.crypto.getRandomValues(new Uint8A
 export const newEntryId = (kind = 'x') => `fvtt-${worldTag()}-${kind}-${Date.now().toString(36)}${rand(6)}`;
 export const fromThisWorld = (e) => typeof e?.id === 'string' && e.id.startsWith(`fvtt-${worldTag()}-`);
 export const fromThisSheet = (e) => typeof e?.id === 'string' && e.id.startsWith(`fvtt-${worldTag()}-s-`);
+
+/**
+ * Who a handout sealed for `seats` is wrapped for: the master's published devices and every
+ * published device of each seat's player (AOTM's apps, OpenBastion, other Foundry worlds). A
+ * seat whose player published none is left out of the wraps (but not out of `to`).
+ */
+export function sealRecipients(st, seats) {
+  const keysOf = (user) => st.keys?.[user] || [];
+  return [{ to: 'master', keys: keysOf(st.master.user) }, ...seats.map((s) => ({ to: `seat:${s}`, keys: keysOf(st.seats.find((x) => x.seat === s)?.user) }))].filter((r) => r.keys.length);
+}
+
+/** For the GM: which of `seats` get a sealed copy on their devices, and which have no keys. */
+export function sealPlan(st, seats) {
+  const sealed = [];
+  const keyless = [];
+  for (const s of seats) ((st.keys?.[st.seats.find((x) => x.seat === s)?.user] || []).length ? sealed : keyless).push(s);
+  return { sealed, keyless };
+}
 
 /** The model a party plays with: one of Tabula's, else the slot table's derived one, else a minimal one. */
 export function modelFor(party) {
@@ -53,6 +84,7 @@ export class Writer {
     this.applying = new Set();
     this.listeners = new Set();
     this.handoutsSent = new Map();
+    this.bastions = new Bastions({ model: () => this.model, seats: () => this.st?.seats || [], ctxFor: null });
   }
 
   get party() { return get('party') || {}; }
@@ -61,7 +93,7 @@ export class Writer {
   get st() { return this.table?.client?.st || null; }
   get model() { return this.table?.o.model || modelFor(this.party); }
   get user() { return this.table?.client?.user || describeToken(get('token'))?.user || ''; }
-  auth() { return { issuer: get('issuer'), clientId: get('clientId') }; }
+  auth() { return { issuer: get('issuer'), clientId: clientId() }; }
   token() { return currentToken(this.auth()); }
 
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
@@ -130,6 +162,7 @@ export class Writer {
       return this.setStatus('not-master', L('Status.NotMasterDetail', { user: party.you?.user || this.user, party: party.name || pid }));
     }
     const keys = await this.keys().catch(() => null);
+    this.bastions = new Bastions({ model: () => this.model, seats: () => this.st?.seats || [], ctxFor: await bastionRules() });
     this.entries = [];
     this.byId = new Map();
     this.receipts = new Map();
@@ -186,6 +219,7 @@ export class Writer {
     if (this.byId.has(e.id)) return;
     this.entries.push(e);
     this.byId.set(e.id, e);
+    try { this.bastions.take(e); } catch (x) { console.warn(`tabula: a bastion could not take ${e.id}`, x); }
     if (e.type === 'receipt') {
       const by = e.from?.seat ? `seat:${e.from.seat}` : e.from?.role;
       for (const ref of e.body.refs || []) {
@@ -409,8 +443,7 @@ export class Writer {
     if (!seats) return this.send('handout.send', { title, public: { text: text.slice(0, 20000) } }, { to: ['table'], id: eid });
     const st = this.st;
     if (!st || !this.table.client.keys) throw new Error(L('Notify.CannotSeal'));
-    const keysOf = (user) => st.keys[user] || [];
-    const recipients = [{ to: 'master', keys: keysOf(st.master.user) }, ...seats.map((s) => ({ to: `seat:${s}`, keys: keysOf(st.seats.find((x) => x.seat === s)?.user) }))].filter((r) => r.keys.length);
+    const recipients = sealRecipients(st, seats);
     const draft = this.table.client.draft('handout.send', {}, { to: ['master', ...seats.map((s) => `seat:${s}`)], id: eid });
     const content = { title, text: text.slice(0, 20000), ...(html ? { html: html.slice(0, 60000) } : {}) };
     const { sealed } = await sealHandout(this.table.client.keys, draft.id, content, recipients);
@@ -418,8 +451,43 @@ export class Writer {
     // What it says, for this world's journal entry: the master's keys may not open it (none
     // published yet). After a reload the entry is either made already or opened with the keys.
     this.handoutsSent.set(draft.id, { content });
+    // Seats whose players have no device keys (Foundry-only players) are in `to` but get no wrap:
+    // they read it in Foundry, through the journal entry's permissions. Tell the GM who is who.
+    const plan = sealPlan(st, seats);
+    if (plan.keyless.length) ui.notifications?.info(L('Handout.KeylessSeats', { names: plan.keyless.map((x) => this.names().seat(x)).join(', ') }));
     if (!this.online) { this.keep(draft); return null; }
     return this.post(draft);
+  }
+
+  // ------------------------------------------------------------------ bastions (OpenBastion holdings)
+
+  /** OpenBastion's page for this table (its `?party=` link): the holding is the table's bastion. */
+  openUrl() {
+    const base = String(get('openbastion') || 'https://www.fantasymaps.org/openbastion/');
+    try {
+      const u = new URL(base);
+      u.searchParams.set('tabula', get('server').replace(/\/+$/, ''));
+      u.searchParams.set('party', this.pid);
+      return u.toString();
+    } catch { return ''; }
+  }
+
+  /**
+   * (The GM) an order to a bastion, as the holding's command language says it (`{op: 'order', fid,
+   * order, option?}`, a crew's `{op: 'score', …}`), committed after a trial on a copy. `by`: the
+   * character it is given for (a player's accepted request), else the Dungeon Master.
+   */
+  async orderBastion(holding, order, by = DM) {
+    const t = this.bastions.trial(holding, order, by);
+    if (!t.ok) throw new Error(t.why);
+    return this.send('holding.order', { holding, order: { ...order, by } }, { to: ['table'] });
+  }
+
+  /** (The GM) a crew's score: the order, then (if `advance` and the model counts scores) the table's time. */
+  async scoreHappened(holding, cmd, { advance = true } = {}) {
+    const sent = await this.orderBastion(holding, { op: 'score', ...cmd });
+    if (advance && (this.model.calendar?.units || []).some((u) => u.id === 'score')) await this.advanceTime([{ unit: 'score', n: 1 }], '', 'A score');
+    return sent;
   }
 
   /** A sealed handout this writer sent in this session, as open() gives it (else undefined). */
@@ -448,6 +516,8 @@ export class Writer {
       },
       character: (cid) => seats.find((y) => y.character?.id === cid)?.character?.name || cid,
       slot: (id) => book?.slot(id)?.label || String(id || '').split('.').pop(),
+      holding: (id) => this.bastions?.get(id)?.state?.name || this.st?.holdings?.[id]?.name || id,
+      order: (b) => this.bastions?.orderText(b.holding, b.order) || b.order?.op || '',
     };
   }
 
@@ -466,12 +536,14 @@ export class Writer {
     v.master = st.master.user;
     v.seats = st.seats.map((s) => {
       const actorId = Object.entries(links).find(([, l]) => l.seat === s.seat)?.[0] || null;
-      return { seat: s.seat, user: s.user, name: s.character?.name || '', actorId, holder: actorId ? links[actorId].holder || 'foundry' : null };
+      return { seat: s.seat, user: s.user, character: s.character?.id || null, name: s.character?.name || '', actorId, holder: actorId ? links[actorId].holder || 'foundry' : null };
     });
     let calendar = '';
     try { calendar = describeTime(model, st.calendar.now); } catch { calendar = JSON.stringify(st.calendar.now?.t || {}); }
     v.calendar = { text: calendar, phase: st.calendar.now?.phase || '', units: (model.calendar?.units || []).map((u) => ({ id: u.id, label: u.label })), phases: (model.calendar?.phases || []).map((p) => ({ id: p.id, label: p.label })) };
-    v.holdings = Object.values(st.holdings || {}).map((h) => ({ id: h.id, name: h.name, type: h.type, tick: h.report?.tick ?? null, stores: Object.entries(h.report?.stores || {}).map(([k, n]) => ({ k, n })) }));
+    v.bastions = this.bastions.view({ names, openUrl: (hid) => this.openUrl(hid) });
+    const shown = new Set(v.bastions.map((b) => b.id));
+    v.holdings = Object.values(st.holdings || {}).filter((h) => !shown.has(h.id)).map((h) => ({ id: h.id, name: h.name, type: h.type, tick: h.report?.tick ?? null, stores: Object.entries(h.report?.stores || {}).map(([k, n]) => ({ k, n })) }));
     v.tracks = Object.entries(st.tracks?.party || {}).map(([k, n]) => ({ k, n }));
     v.clocks = Object.entries(st.clocks || {}).map(([k, c]) => ({ k, label: c.label, ticks: c.ticks, size: c.size }));
     v.rolls = Object.values(st.rolls || {}).slice(-10).reverse().map((r) => ({ id: r.id, label: r.check?.label || names.slot(r.check?.slot), dc: r.dc ?? null, seats: r.seats || st.seats.map((s) => s.seat), answered: Object.keys(r.results || {}) }));

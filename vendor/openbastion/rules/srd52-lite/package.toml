@@ -1,0 +1,64 @@
+# SRD 5.2 lite: the few things OpenBastion takes from the System Reference Document 5.2.1:
+# hirelings' pay, creatures (to hire as defenders and to raid a bastion), and the prices and
+# crafting rules of equipment, potions and scrolls. A "setting" package: the bastion package
+# (rules/openbastion) requires it through the ports below, so a fuller D&D 5.2 package that
+# provides the same ports can replace it without touching the bastion's rules.
+#
+# Everything in this folder is SRD 5.2.1 material (names, prices, challenge ratings, XP, pay,
+# crafting rules) in OpenBastion's own words and format, with Italian names added.
+id = "srd52-lite"
+name = "SRD 5.2 lite: hirelings, creatures and equipment"
+name_it = "SRD 5.2 ridotto: salariati, creature ed equipaggiamento"
+kind = "setting"
+version = "1.0.0"
+namespace = "Srd"
+license = "CC-BY-4.0"
+original = false
+source = "System Reference Document 5.2.1, https://www.dndbeyond.com/srd"
+attribution = "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+params = "params.toml"
+scripts = ["hirelings.gbx"]
+catalogues = ["creatures.toml", "items.toml"]
+
+# What this package gives the packages that require it. Resources and units are GlassBox ids;
+# catalogues are lists of stable ids (`srd.<id>`).
+[provides]
+resources = ["Coin", "Labour.skilled", "Labour.untrained"]
+units = ["Srd.hireling.skilled", "Srd.hireling.untrained"]
+catalogues = ["creature", "item"]
+
+[[resource]]
+id = "Coin"
+scope = "global"
+name = "Coin"
+name_it = "Monete"
+unit = "gp"
+text = "Gold pieces. 1 gp = 10 sp = 100 cp."
+
+[[resource]]
+id = "Labour.skilled"
+scope = "agent"
+reach = 0
+name = "Skilled work"
+name_it = "Lavoro qualificato"
+unit = "days"
+text = "A day's work by a skilled hireling (an artisan, a scribe, a mercenary...). It goes to the facility where the hireling works."
+
+[[resource]]
+id = "Labour.untrained"
+scope = "agent"
+reach = 0
+name = "Untrained work"
+name_it = "Lavoro manuale"
+unit = "days"
+text = "A day's work by an untrained hireling (a labourer, a porter)."
+
+[[unit]]
+id = "Srd.hireling.skilled"
+name = "Skilled hireling"
+name_it = "Salariato qualificato"
+
+[[unit]]
+id = "Srd.hireling.untrained"
+name = "Untrained hireling"
+name_it = "Salariato non qualificato"

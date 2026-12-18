@@ -1,0 +1,762 @@
+# Crew and Lair (Forged in the Dark): the crew (RULES-FORMAT.md, "A crew and its lair").
+#
+# The numbers are params.toml's (the SRD's where it gives one). The downtime activities, the
+# entanglements and their ways out, the upgrades, the gang types and the claims follow the
+# Blades in the Dark SRD, written in our own words. The claim map's layout, the city's districts
+# and its factions are OpenBastion's own example: rename and replace them for your table.
+#
+# This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of
+# One Seven Design, developed and authored by John Harper, and licensed for our use under the
+# Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).
+
+[crew]
+name = "Crew and lair"
+name_it = "Banda e covo"
+text = "A crew of scoundrels and its hideout. A score brings rep, coin and heat; downtime is when the crew recovers, plans and pays for it."
+text_it = "Una banda di canaglie e il suo nascondiglio. Un colpo porta reputazione, monete e calore; la pausa è quando la banda si riprende, prepara e paga il conto."
+start_upgrades = $start_upgrades
+rep_track = $rep_track
+turf_max = $turf_max
+rep_min = $rep_min
+tier_cost = $tier_cost
+tier_max = $tier_max
+heat_track = $heat_track
+wanted_max = $wanted_max
+vault_base = $vault_base
+activities = $activities
+activities_war = $activities_war
+extra_activity = $extra_activity
+pc_coin_max = $pc_coin_max
+stress_max = $stress_max
+trauma_max = $trauma_max
+healing_clock = $healing_clock
+crew_xp_track = $crew_xp_track
+advance_boxes = $advance_boxes
+cohort_boxes = $cohort_boxes
+war_heat = $war_heat
+restricted_heat = $restricted_heat
+asset_coin = $asset_coin
+repair_coin = $repair_coin
+cohort_replace = $cohort_replace
+project_size = $project_size
+tithe = $tithe
+lair_at = [2, 1]
+
+# ---- Downtime activities (the SRD's six, and helping a cohort recover). `ladder`: what a result
+# of 1-3, 4/5, 6 and a critical does.
+
+[[crew.activity]]
+id = "acquire"
+kind = "asset"
+name = "Acquire an asset"
+name_it = "Procurarsi una risorsa"
+text = "Roll the crew’s Tier: the asset’s quality is the Tier, one lower on 1-3, one higher on a 6, two higher on a critical. For temporary use (about one score). Restricted goods bring heat."
+text_it = "Si tira il Rango della banda: la qualità della risorsa è il Rango, uno in meno con 1-3, uno in più con un 6, due in più con un critico. Per un uso temporaneo (circa un colpo). La merce proibita porta calore."
+dice = "tier"
+ladder = [-1, 0, 1, 2]
+
+[[crew.activity]]
+id = "project"
+kind = "project"
+name = "Work on a long-term project"
+name_it = "Lavorare a un progetto a lungo termine"
+text = "Roll an action and tick the project’s clock: 1 on 1-3, 2 on 4/5, 3 on a 6, 5 on a critical. A basic project is 8 segments."
+text_it = "Si tira un’azione e si segna l’orologio del progetto: 1 con 1-3, 2 con 4/5, 3 con un 6, 5 con un critico. Un progetto semplice ha 8 spicchi."
+dice = "action"
+ladder = [1, 2, 3, 5]
+
+[[crew.activity]]
+id = "recover"
+kind = "recover"
+name = "Recover"
+name_it = "Curarsi"
+text = "A healer rolls (an NPC’s quality, or a scoundrel’s rating) and ticks the healing clock: 1, 2, 3 or 5. A full clock eases every harm one level. Toughing it out: 1 stress and no dice."
+text_it = "Chi cura tira (la qualità di un PNG, o il punteggio di una canaglia) e segna l’orologio di guarigione: 1, 2, 3 o 5. Un orologio pieno allevia ogni danno di un livello. Stringere i denti: 1 stress e nessun dado."
+dice = "quality"
+ladder = [1, 2, 3, 5]
+
+[[crew.activity]]
+id = "reduce-heat"
+kind = "heat"
+name = "Reduce heat"
+name_it = "Ridurre il calore"
+text = "Say how the crew’s heat goes down and roll an action: it drops 1, 2, 3 or 5."
+text_it = "Dite come cala il calore della banda e tirate un’azione: scende di 1, 2, 3 o 5."
+dice = "action"
+ladder = [1, 2, 3, 5]
+
+[[crew.activity]]
+id = "train"
+kind = "train"
+name = "Train"
+name_it = "Allenarsi"
+text = "Mark 1 xp on insight, prowess, resolve or the playbook (2 with that track’s training room). Each track once a downtime."
+text_it = "Segnate 1 PE su intuito, prestanza, risolutezza o libretto (2 con la stanza d’allenamento di quella traccia). Ogni traccia una volta per pausa."
+dice = "none"
+
+[[crew.activity]]
+id = "indulge-vice"
+kind = "vice"
+name = "Indulge a vice"
+name_it = "Sfogare un vizio"
+text = "Roll the lowest attribute: clear stress equal to the highest die. Clearing more than you had is overindulging."
+text_it = "Si tira l’attributo più basso: si toglie stress pari al dado più alto. Toglierne più di quanto ne avevate è eccedere."
+dice = "lowest"
+
+[[crew.activity]]
+id = "help-cohort"
+kind = "cohort"
+name = "Help a cohort recover"
+name_it = "Aiutare una coorte a riprendersi"
+text = "A hurt cohort heals one more level this downtime."
+text_it = "Una coorte ferita guarisce un livello in più in questa pausa."
+dice = "none"
+
+# ---- Upgrades that are not rooms (each costs its boxes). Lair rooms are in book.toml.
+
+[[crew.upgrade]]
+id = "documents"
+name = "Quality: documents"
+name_it = "Qualità: documenti"
+text = "The crew’s documents count one quality higher."
+text_it = "I documenti della banda valgono una qualità in più."
+
+[[crew.upgrade]]
+id = "gear"
+name = "Quality: gear"
+name_it = "Qualità: attrezzatura"
+text = "Burglary and climbing gear count one quality higher."
+text_it = "L’attrezzatura da scasso e da arrampicata vale una qualità in più."
+
+[[crew.upgrade]]
+id = "implements"
+name = "Quality: implements"
+name_it = "Qualità: strumenti arcani"
+text = "Arcane implements count one quality higher."
+text_it = "Gli strumenti arcani valgono una qualità in più."
+
+[[crew.upgrade]]
+id = "supplies"
+name = "Quality: supplies"
+name_it = "Qualità: forniture"
+text = "Subterfuge supplies count one quality higher."
+text_it = "Le forniture per l’inganno valgono una qualità in più."
+
+[[crew.upgrade]]
+id = "tools"
+name = "Quality: tools"
+name_it = "Qualità: attrezzi"
+text = "Demolition and tinkering tools count one quality higher."
+text_it = "Gli attrezzi da demolizione e da armeggio valgono una qualità in più."
+
+[[crew.upgrade]]
+id = "weapons"
+name = "Quality: weapons"
+name_it = "Qualità: armi"
+text = "The crew’s weapons count one quality higher."
+text_it = "Le armi della banda valgono una qualità in più."
+
+[[crew.upgrade]]
+id = "mastery"
+name = "Mastery"
+name_it = "Maestria"
+text = "Master-level training: scoundrels may raise an action to 4."
+text_it = "Addestramento da maestri: le canaglie possono portare un’azione a 4."
+boxes = 4
+
+[[crew.upgrade]]
+id = "composed"
+name = "Composed"
+name_it = "Composti"
+text = "Every scoundrel has one more stress box."
+text_it = "Ogni canaglia ha una casella di stress in più."
+boxes = 3
+
+[[crew.upgrade]]
+id = "hardened"
+name = "Hardened"
+name_it = "Temprati"
+text = "Every scoundrel has one more trauma box."
+text_it = "Ogni canaglia ha una casella di trauma in più."
+boxes = 3
+
+# ---- Gang types (a gang's scale and quality are the crew's Tier; an expert's quality is Tier + 1).
+
+[[crew.cohort_type]]
+id = "adepts"
+name = "Adepts"
+name_it = "Adepti"
+text = "Scholars, tinkerers, occultists and chemists."
+text_it = "Studiosi, inventori, occultisti e chimici."
+
+[[crew.cohort_type]]
+id = "rooks"
+name = "Rooks"
+name_it = "Bari"
+text = "Con artists, spies and socialites."
+text_it = "Truffatori, spie e mondani."
+
+[[crew.cohort_type]]
+id = "rovers"
+name = "Rovers"
+name_it = "Girovaghi"
+text = "Sailors, drivers and scavengers."
+text_it = "Marinai, cocchieri e frugatori."
+
+[[crew.cohort_type]]
+id = "skulks"
+name = "Skulks"
+name_it = "Ombre"
+text = "Scouts, infiltrators and thieves."
+text_it = "Esploratori, infiltrati e ladri."
+
+[[crew.cohort_type]]
+id = "thugs"
+name = "Thugs"
+name_it = "Teppisti"
+text = "Killers, brawlers and toughs."
+text_it = "Assassini, attaccabrighe e duri."
+
+# ---- The claim map: OpenBastion's own layout of the SRD's sample claims, round the lair at the
+# centre (column 2, row 1). A claim next to the lair or to a claim held is on the paths.
+
+[[crew.claim]]
+id = "turf-north"
+name = "Turf"
+name_it = "Territorio"
+text = "Streets the crew holds: one less rep to develop."
+text_it = "Strade tenute dalla banda: una reputazione in meno per crescere."
+turf = true
+at = [0, 0]
+
+[[crew.claim]]
+id = "vice-den"
+name = "Vice den"
+name_it = "Casa del vizio"
+text = "Each downtime, roll the Tier: coin equal to the highest die, less the heat."
+text_it = "A ogni pausa, si tira il Rango: monete pari al dado più alto, meno il calore."
+income = true
+venue = true
+at = [1, 0]
+
+[[crew.claim]]
+id = "informants"
+name = "Informants"
+name_it = "Informatori"
+text = "Eyes on the street: +1 die to gather information for a score (at the table)."
+text_it = "Occhi sulla strada: +1 dado per raccogliere informazioni per un colpo (al tavolo)."
+at = [2, 0]
+
+[[crew.claim]]
+id = "fighting-pits"
+name = "Fighting pits"
+name_it = "Fossa dei combattimenti"
+text = "The locals bet on blood: each downtime, roll the Tier for coin equal to the highest die, less the heat."
+text_it = "La gente scommette sul sangue: a ogni pausa, si tira il Rango per monete pari al dado più alto, meno il calore."
+income = true
+venue = true
+at = [3, 0]
+
+[[crew.claim]]
+id = "turf-east"
+name = "Turf"
+name_it = "Territorio"
+text = "Streets the crew holds: one less rep to develop."
+text_it = "Strade tenute dalla banda: una reputazione in meno per crescere."
+turf = true
+at = [4, 0]
+
+[[crew.claim]]
+id = "loyal-fence"
+name = "Loyal fence"
+name_it = "Ricettatore fidato"
+text = "Someone who knows how to move stolen goods: +2 coin from a burglary or a robbery."
+text_it = "Qualcuno che sa piazzare la merce rubata: +2 monete da uno scasso o da una rapina."
+payoff_coin = 2
+tags = ["burglary", "robbery"]
+venue = true
+at = [0, 1]
+
+[[crew.claim]]
+id = "turf-west"
+name = "Turf"
+name_it = "Territorio"
+text = "Streets the crew holds: one less rep to develop."
+text_it = "Strade tenute dalla banda: una reputazione in meno per crescere."
+turf = true
+at = [1, 1]
+
+[[crew.claim]]
+id = "turf-south"
+name = "Turf"
+name_it = "Territorio"
+text = "Streets the crew holds: one less rep to develop."
+text_it = "Strade tenute dalla banda: una reputazione in meno per crescere."
+turf = true
+at = [3, 1]
+
+[[crew.claim]]
+id = "warehouses"
+name = "Warehouses"
+name_it = "Magazzini"
+text = "Room for spoils to barter with: +1 die to acquire an asset."
+text_it = "Spazio per il bottino da barattare: +1 dado per procurarsi una risorsa."
+dice = { acquire = 1 }
+at = [4, 1]
+
+[[crew.claim]]
+id = "cover-operation"
+name = "Cover operation"
+name_it = "Attività di copertura"
+text = "A lawful business in front: 2 less heat from every score."
+text_it = "Un’attività in regola come facciata: 2 calore in meno da ogni colpo."
+heat = -2
+at = [0, 2]
+
+[[crew.claim]]
+id = "infirmary"
+name = "Infirmary"
+name_it = "Infermeria"
+text = "Beds for a long recovery: +1 die to recover."
+text_it = "Letti per una lunga convalescenza: +1 dado per curarsi."
+dice = { recover = 1 }
+venue = true
+at = [1, 2]
+
+[[crew.claim]]
+id = "tavern"
+name = "Tavern"
+name_it = "Taverna"
+text = "Drink and friendly talk: +1 die to consort and sway there (at the table)."
+text_it = "Da bere e chiacchiere amichevoli: +1 dado per frequentare e persuadere lì (al tavolo)."
+at = [2, 2]
+
+[[crew.claim]]
+id = "training-rooms"
+name = "Training rooms"
+name_it = "Sale d’addestramento"
+text = "The crew’s gangs train to fight bigger: +1 scale when the lair is raided."
+text_it = "Le gang della banda si allenano a combattere come se fossero di più: +1 scala quando il covo subisce un’incursione."
+scale = { gangs = 1 }
+at = [3, 2]
+
+[[crew.claim]]
+id = "side-business"
+name = "Side business"
+name_it = "Affare collaterale"
+text = "A lawful earner, paid in secret: each downtime, roll the Tier for coin equal to the highest die, less the heat."
+text_it = "Un guadagno lecito, pagato di nascosto: a ogni pausa, si tira il Rango per monete pari al dado più alto, meno il calore."
+income = true
+at = [4, 2]
+
+# ---- Entanglements: who comes calling after a score. The SRD's twelve, in our own words. A
+# `faction` says which faction it falls on; the Dungeon Master can name another when answering.
+
+[[crew.trouble]]
+id = "gang-trouble"
+name = "Gang trouble"
+name_it = "Guai con la gang"
+text = "One of the crew’s cohorts makes trouble because of its flaws."
+text_it = "Una delle coorti della banda combina guai a causa dei suoi difetti."
+  [[crew.trouble.choice]]
+  id = "lose-face"
+  label = "Lose face (rep equal to the Tier + 1)"
+  label_it = "Perdere la faccia (reputazione pari al Rango + 1)"
+  effects = { rep = "-(crew_tier+1)" }
+  default = true
+  [[crew.trouble.choice]]
+  id = "example"
+  label = "Make an example of one of them"
+  label_it = "Dare una lezione a uno di loro"
+  effects = { cohort = 1, note = "A member of the gang pays for it in front of the others.", note_it = "Un membro della gang paga davanti agli altri." }
+  [[crew.trouble.choice]]
+  id = "reprisals"
+  label = "Face the wronged party’s reprisals"
+  label_it = "Affrontare la rappresaglia di chi è stato offeso"
+  effects = { note = "The wronged party will strike back: play it out.", note_it = "Chi è stato offeso colpirà: giocatelo." }
+
+[[crew.trouble]]
+id = "usual-suspects"
+name = "The usual suspects"
+name_it = "I soliti sospetti"
+text = "The law picks up someone on the edge of the crew: a friend, a contact, a vice purveyor."
+text_it = "La legge ferma qualcuno ai margini della banda: un amico, un contatto, chi le procura il vizio."
+  [[crew.trouble.choice]]
+  id = "pay"
+  label = "Pay them off (1 coin)"
+  label_it = "Pagarli (1 moneta)"
+  effects = { coin = -1 }
+  [[crew.trouble.choice]]
+  id = "hold-out"
+  label = "See if they keep quiet (a fortune roll, 2 dice)"
+  label_it = "Vedere se tengono la bocca chiusa (un tiro di fortuna, 2 dadi)"
+  fortune = 2
+  poor = { heat = 2 }
+  partial = { note = "They keep quiet, but take level 2 harm.", note_it = "Tacciono, ma subiscono un danno di livello 2." }
+  default = true
+
+[[crew.trouble]]
+id = "rivals"
+name = "Rivals"
+name_it = "Rivali"
+text = "A neutral faction throws its weight about: it threatens the crew, a friend, a contact or a vice purveyor."
+text_it = "Una fazione neutrale fa la voce grossa: minaccia la banda, un amico, un contatto o chi le procura il vizio."
+faction = "neutral"
+  [[crew.trouble.choice]]
+  id = "rep"
+  label = "Back down (1 rep for each of their Tiers)"
+  label_it = "Cedere (1 reputazione per ogni loro Rango)"
+  effects = { rep = "-tier" }
+  [[crew.trouble.choice]]
+  id = "coin"
+  label = "Pay (1 coin for each of their Tiers)"
+  label_it = "Pagare (1 moneta per ogni loro Rango)"
+  effects = { coin = "-tier" }
+  [[crew.trouble.choice]]
+  id = "stand-up"
+  label = "Stand up to them (−1 status with them)"
+  label_it = "Tenere testa (−1 rapporto con loro)"
+  effects = { status = -1 }
+  default = true
+
+[[crew.trouble]]
+id = "unquiet-dead"
+name = "Unquiet dead"
+name_it = "Morti inquieti"
+text = "A restless spirit is drawn to the crew: a past victim, perhaps."
+text_it = "Uno spirito inquieto è attratto dalla banda: una vecchia vittima, forse."
+  [[crew.trouble.choice]]
+  id = "occultist"
+  label = "Hire an occultist to deal with it (acquire an asset)"
+  label_it = "Ingaggiare un occultista (procurarsi una risorsa)"
+  effects = { note = "Acquire an occultist in downtime; their quality is their roll against it.", note_it = "Procuratevi un occultista nella pausa; la sua qualità è il suo tiro contro lo spirito." }
+  default = true
+  [[crew.trouble.choice]]
+  id = "ourselves"
+  label = "Deal with it ourselves"
+  label_it = "Occuparcene noi"
+  effects = { note = "Play it out.", note_it = "Giocatelo." }
+
+[[crew.trouble]]
+id = "cooperation"
+name = "Cooperation"
+name_it = "Collaborazione"
+text = "A faction that counts the crew as allies (+3) asks a favour. With no such friends, nothing happens."
+text_it = "Una fazione alleata della banda (+3) chiede un favore. Senza amici così, non succede niente."
+faction = "ally"
+none = "avoid"
+  [[crew.trouble.choice]]
+  id = "agree"
+  label = "Do the favour"
+  label_it = "Fare il favore"
+  effects = { note = "The favour is a job for the table.", note_it = "Il favore è un lavoro da giocare." }
+  default = true
+  [[crew.trouble.choice]]
+  id = "rep"
+  label = "Refuse and lose rep (1 for each of their Tiers)"
+  label_it = "Rifiutare e perdere reputazione (1 per ogni loro Rango)"
+  effects = { rep = "-tier" }
+  [[crew.trouble.choice]]
+  id = "status"
+  label = "Refuse and lose 1 status with them"
+  label_it = "Rifiutare e perdere 1 di rapporto con loro"
+  effects = { status = -1 }
+
+[[crew.trouble]]
+id = "questioning"
+name = "Questioning"
+name_it = "Interrogatorio"
+text = "The law picks up one of the crew’s people (a cohort, a contact) to ask about the crew."
+text_it = "La legge ferma una persona della banda (una coorte, un contatto) per fare domande sulla banda."
+  [[crew.trouble.choice]]
+  id = "pay"
+  label = "Pay them off (2 coin)"
+  label_it = "Pagarli (2 monete)"
+  effects = { coin = -2 }
+  [[crew.trouble.choice]]
+  id = "talk"
+  label = "See how much they say (a fortune roll, 2 dice)"
+  label_it = "Vedere quanto dicono (un tiro di fortuna, 2 dadi)"
+  fortune = 2
+  poor = { heat = 2 }
+  partial = { heat = 1 }
+  default = true
+
+[[crew.trouble]]
+id = "reprisals"
+name = "Reprisals"
+name_it = "Rappresaglie"
+text = "An enemy faction moves against the crew, a friend, a contact or a vice purveyor."
+text_it = "Una fazione nemica si muove contro la banda, un amico, un contatto o chi le procura il vizio."
+faction = "enemy"
+  [[crew.trouble.choice]]
+  id = "apologise"
+  label = "Apologise (1 rep and 1 coin for each of their Tiers)"
+  label_it = "Scusarsi (1 reputazione e 1 moneta per ogni loro Rango)"
+  effects = { rep = "-tier", coin = "-tier" }
+  [[crew.trouble.choice]]
+  id = "let-them"
+  label = "Let them do it"
+  label_it = "Lasciarli fare"
+  effects = { note = "They hurt someone or something the crew cares about.", note_it = "Colpiscono qualcuno o qualcosa a cui la banda tiene." }
+  default = true
+  [[crew.trouble.choice]]
+  id = "fight"
+  label = "Fight back"
+  label_it = "Reagire"
+  effects = { note = "Show them who is boss: play it out.", note_it = "Mostrate chi comanda: giocatelo." }
+
+[[crew.trouble]]
+id = "show-of-force"
+name = "Show of force"
+name_it = "Dimostrazione di forza"
+text = "A faction that does not like the crew makes a play for what it holds."
+text_it = "Una fazione che non ama la banda allunga le mani su ciò che tiene."
+faction = "negative"
+  [[crew.trouble.choice]]
+  id = "give"
+  label = "Give them a claim (with none, lose 1 hold)"
+  label_it = "Cedere una rivendicazione (senza, perdere 1 di presa)"
+  effects = { claim = -1 }
+  default = true
+  [[crew.trouble.choice]]
+  id = "war"
+  label = "Go to war with them (−3 status)"
+  label_it = "Entrare in guerra con loro (rapporto −3)"
+  effects = { war = true }
+
+[[crew.trouble]]
+id = "flipped"
+name = "Flipped"
+name_it = "Voltagabbana"
+text = "Because of the heat, a contact, patron, client or group of customers goes over to another faction."
+text_it = "Per colpa del calore, un contatto, un patrono, un cliente o un gruppo di clienti passa a un’altra fazione."
+faction = "any"
+  [[crew.trouble.choice]]
+  id = "lost"
+  label = "They are another faction’s now"
+  label_it = "Ora sono di un’altra fazione"
+  effects = { note = "Who was it? The Dungeon Master says who they serve now.", note_it = "Chi era? Il Master dice chi servono ora." }
+  default = true
+
+[[crew.trouble]]
+id = "interrogation"
+name = "Interrogation"
+name_it = "Interrogatorio in cella"
+text = "The law takes one of the scoundrels in for questioning about the crew’s crimes."
+text_it = "La legge porta via una delle canaglie per interrogarla sui crimini della banda."
+  [[crew.trouble.choice]]
+  id = "pay"
+  label = "Pay them off (3 coin)"
+  label_it = "Pagarli (3 monete)"
+  effects = { coin = -3 }
+  [[crew.trouble.choice]]
+  id = "beaten"
+  label = "Take a beating (level 2 harm) and talk (+3 heat)"
+  label_it = "Prendere botte (danno di livello 2) e parlare (+3 calore)"
+  effects = { harm = 2, heat = 3, note = "Each part can be resisted at the table, with stress.", note_it = "Ogni parte si può resistere al tavolo, con lo stress." }
+  default = true
+
+[[crew.trouble]]
+id = "demonic-notice"
+name = "Demonic notice"
+name_it = "L’attenzione di un demone"
+text = "Something from beyond the veil comes to the crew with a dark offer."
+text_it = "Qualcosa da oltre il velo si presenta alla banda con un’offerta oscura."
+  [[crew.trouble.choice]]
+  id = "hide"
+  label = "Hide until it loses interest (3 rep)"
+  label_it = "Nascondersi finché perde interesse (3 reputazione)"
+  effects = { rep = -3 }
+  default = true
+  [[crew.trouble.choice]]
+  id = "bargain"
+  label = "Hear its bargain"
+  label_it = "Ascoltare il patto"
+  effects = { note = "The Dungeon Master names the bargain.", note_it = "Il Master dice il patto." }
+  [[crew.trouble.choice]]
+  id = "other"
+  label = "Deal with it another way"
+  label_it = "Occuparsene in un altro modo"
+  effects = { note = "Play it out.", note_it = "Giocatelo." }
+
+[[crew.trouble]]
+id = "arrest"
+name = "Arrest"
+name_it = "Arresto"
+text = "An inspector takes a case against the crew to a magistrate, and a squad comes to make arrests (at least as big as the wanted level)."
+text_it = "Un ispettore porta il caso della banda a un magistrato, e una squadra viene ad arrestare (grande almeno quanto il livello di ricercati)."
+  [[crew.trouble.choice]]
+  id = "pay"
+  label = "Pay them off (coin equal to the wanted level + 3)"
+  label_it = "Pagarli (monete pari al livello di ricercati + 3)"
+  effects = { coin = "-(wanted+3)" }
+  [[crew.trouble.choice]]
+  id = "hand-over"
+  label = "Hand someone over (heat clears)"
+  label_it = "Consegnare qualcuno (il calore si azzera)"
+  effects = { clear_heat = true, note = "Who goes? Their sentence follows the wanted level (Time tab: prison).", note_it = "Chi va? La pena dipende dal livello di ricercati (scheda Banda: prigione)." }
+  [[crew.trouble.choice]]
+  id = "evade"
+  label = "Try to get away"
+  label_it = "Tentare la fuga"
+  effects = { note = "Play the chase out.", note_it = "Giocate l’inseguimento." }
+  default = true
+
+# The SRD's table: a column for the crew's heat, a row for the roll (the wanted level's dice, or
+# two dice keeping the lowest at 0). Where two are named, the Dungeon Master picks one.
+
+[[crew.entanglement]]
+heat = [0, 3]
+roll = [1, 3]
+options = ["gang-trouble", "usual-suspects"]
+
+[[crew.entanglement]]
+heat = [0, 3]
+roll = [4, 5]
+options = ["rivals", "unquiet-dead"]
+
+[[crew.entanglement]]
+heat = [0, 3]
+roll = [6, 6]
+options = ["cooperation"]
+
+[[crew.entanglement]]
+heat = [4, 5]
+roll = [1, 3]
+options = ["gang-trouble", "questioning"]
+
+[[crew.entanglement]]
+heat = [4, 5]
+roll = [4, 5]
+options = ["reprisals", "unquiet-dead"]
+
+[[crew.entanglement]]
+heat = [4, 5]
+roll = [6, 6]
+options = ["show-of-force"]
+
+[[crew.entanglement]]
+heat = [6, 99]
+roll = [1, 3]
+options = ["flipped", "interrogation"]
+
+[[crew.entanglement]]
+heat = [6, 99]
+roll = [4, 5]
+options = ["demonic-notice", "show-of-force"]
+
+[[crew.entanglement]]
+heat = [6, 99]
+roll = [6, 6]
+options = ["arrest"]
+
+# ---- The city round the lair: OpenBastion's own example, invented for this package. A haunted
+# industrial port with no name (call it what you like); rename or replace every district and
+# faction for your table (the Crew tab can add, change and remove factions in play).
+
+[[crew.district]]
+id = "lanterns"
+name = "The Lanterns"
+name_it = "Le Lanterne"
+text = "Gas-lit market streets, pawnshops and noisy taverns."
+text_it = "Strade di mercato illuminate a gas, banchi dei pegni e taverne rumorose."
+
+[[crew.district]]
+id = "saltmarsh"
+name = "Saltmarsh"
+name_it = "Palude Salsa"
+text = "Docks on sinking piles, smugglers’ canals and fog."
+text_it = "Moli su palafitte che affondano, canali dei contrabbandieri e nebbia."
+
+[[crew.district]]
+id = "cinderworks"
+name = "The Cinderworks"
+name_it = "Le Ceneriere"
+text = "Foundries and soot-black tenements under the smokestacks."
+text_it = "Fonderie e casermoni neri di fuliggine sotto le ciminiere."
+
+[[crew.district]]
+id = "high-terrace"
+name = "High Terrace"
+name_it = "Terrazza Alta"
+text = "Townhouses of the rich behind iron railings and private watchmen."
+text_it = "Palazzi dei ricchi dietro inferriate e guardie private."
+
+[[crew.district]]
+id = "bellhouse"
+name = "Bellhouse"
+name_it = "Casa delle Campane"
+text = "Old graveyards and chapels where the bells keep the dead quiet."
+text_it = "Vecchi cimiteri e cappelle dove le campane tengono quieti i morti."
+
+[[crew.faction]]
+id = "city-watch"
+name = "The City Watch"
+name_it = "La Guardia Cittadina"
+text = "The law in blue coats: inspectors, sergeants, bribes. (Ours: rename it.)"
+text_it = "La legge in giubba blu: ispettori, sergenti, mazzette. (Nostra: rinominatela.)"
+tier = 4
+hold = 1
+status = 0
+
+[[crew.faction]]
+id = "lamplighters"
+name = "The Lamplighters’ Guild"
+name_it = "La Gilda dei Lampionai"
+text = "Keepers of the city’s lights, and of what the dark hides. (Ours: rename it.)"
+text_it = "Custodi delle luci della città, e di ciò che il buio nasconde. (Nostra: rinominatela.)"
+tier = 3
+hold = 1
+status = 0
+
+[[crew.faction]]
+id = "saltmarsh-boys"
+name = "The Saltmarsh Boys"
+name_it = "I Ragazzi della Palude"
+text = "A young dockside gang that wants the crew’s streets. (Ours: rename it.)"
+text_it = "Una giovane gang del porto che vuole le strade della banda. (Nostra: rinominatela.)"
+tier = 1
+hold = 0
+status = -1
+clock = { name = "Push into the crew’s turf", name_it = "Spingersi nel territorio della banda", size = 6, kind = "claim" }
+
+[[crew.faction]]
+id = "ashen-hand"
+name = "The Ashen Hand"
+name_it = "La Mano Cinerea"
+text = "Cinderworks enforcers for hire; they hold grudges. (Ours: rename it.)"
+text_it = "Picchiatori delle Ceneriere a pagamento; non dimenticano. (Nostra: rinominatela.)"
+tier = 2
+hold = 1
+status = -2
+clock = { name = "Raid the crew’s lair", name_it = "Assaltare il covo della banda", size = 8, kind = "raid" }
+
+[[crew.faction]]
+id = "widow-corrin"
+name = "Widow Corrin’s Pawnshops"
+name_it = "I Banchi dei Pegni della Vedova Corrin"
+text = "A fence with many shops and a long memory for favours. (Ours: rename it.)"
+text_it = "Una ricettatrice con molti negozi e buona memoria per i favori. (Nostra: rinominatela.)"
+tier = 1
+hold = 1
+status = 1
+
+[[crew.faction]]
+id = "bell-ringers"
+name = "The Bell-Ringers"
+name_it = "I Campanari"
+text = "Spirit-wardens of Bellhouse who do not like what the crew stirs up. (Ours: rename it.)"
+text_it = "Guardiani degli spiriti della Casa delle Campane, a cui non piace ciò che la banda smuove. (Nostra: rinominatela.)"
+tier = 2
+hold = 1
+status = 0
+
+[crew.attack]
+tier = 1
+secure = 1
+quarters = 1
+hidden = 1
+gang = 1
+scale = 1
+weak = 1

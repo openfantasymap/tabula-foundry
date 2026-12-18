@@ -9,8 +9,13 @@ players on AOTM's phone sheets then sit at the same table and share the same log
 - **Handouts.** A handout reaches everyone, or is sealed for one player.
 - **The table.** The calendar, the party's holdings and the players' requests are in the new
   **Table** tab of Foundry's sidebar.
+- **Bastions.** The party's [OpenBastion](https://www.fantasymaps.org/openbastion/) holdings appear
+  in Foundry. Each one shows its facilities, orders, hirelings and stores, floor plans for a
+  bastion of one building, and Tier, heat and coin for a crew's lair. The GM gives orders and
+  lets time pass; players propose orders for their own facilities.
 
-It runs on Foundry **13**, and on **12**. It is in English and Italian.
+It runs on Foundry **12** and **13**, in English and Italian. Version 0.2 was tested live on
+Foundry 12 only; for 13 see "Foundry 13" below.
 
 <p>
 <img src="docs/screenshots/table-tab.png" alt="The Table tab of a connected world: the party's seats, the calendar, pending requests, handouts and the history with receipts" height="560">
@@ -18,6 +23,10 @@ It runs on Foundry **13**, and on **12**. It is in English and Italian.
 </p>
 
 ![Linking actors to seats, with where each sheet is kept](docs/screenshots/link-actors.png)
+
+![A bastion in Foundry: its facilities with their orders and hirelings, its stores, and OpenBastion's report after a week, which this world's replay agrees with](docs/screenshots/bastion.png)
+
+![A crew's lair at a Blades in the Dark table: the floor plan of its storey, drawn by OpenBastion's own renderer, and the report of a downtime](docs/screenshots/bastion-lair.png)
 
 ## Install
 
@@ -41,12 +50,19 @@ Only the GM does the setup. Players have nothing to install or configure.
    - **Sign-in window.** A pop-up window. This works only when the identity provider lists
      `https://<your Foundry>/modules/tabula-foundry/oidc-callback.html` among the application's
      redirect addresses.
-   - **Paste a token.** Paste a sign-in token copied from AOTM.
+   - **Paste a token.** Paste a sign-in token copied from AOTM. The dialog's "How do I get my
+     token?" says how: sign in to AOTM in the same browser, open its console, and run the line
+     it shows. AOTM will have a "Copy my Tabula token" link for this.
 
-   The sign-in is kept in your browser only, never in the world.
+   The sign-in is kept in your browser only, never in the world. If the identity provider
+   refuses sign-in with a code for this application, the module says so before showing any
+   code, and offers the other ways. When a refresh token is kept, the module refreshes the
+   sign-in before it ends. Otherwise it warns the GM 15 minutes ahead.
 2. **Link a party.** Press **Link a party**. Then do one of these:
+   - pick one of **your parties**. The list shows the parties you master, and the ones you play
+     in, which only their master can link. With an older Lilienstern, without
+     `GET /tabula/parties`, it shows the parties you linked before from this browser;
    - type the party's id (AOTM shows it on the party's page);
-   - pick a party you linked before;
    - **Create** a new party.
 3. **Link actors.** Press **Link actors** and pick the Foundry actor of each seat. Then choose
    where its sheet is kept:
@@ -79,6 +95,31 @@ From then on:
 | a player's request | **Pending** in the Table tab: **Accept** or **Refuse** |
 | a handout, also one sent from Foundry | a journal entry in the *Tabula* folder, visible only to the players it is for when sealed, and listed in the Table tab |
 | a holding's report (OpenBastion…), time passing | the Table tab, and a short chat notice |
+| an OpenBastion holding (`openbastion/1`) | the **Bastions** section and window, replayed with OpenBastion's own engine |
+
+**Bastions.** Each OpenBastion holding of the party gets a card in the Table tab. Its window
+(**Open**) shows:
+
+- the facilities, with their state, current order and hirelings;
+- the stores, the day and the turn;
+- the last report, and whether this world's replay of the bastion agrees with it;
+- for a bastion of one building, a floor plan of each storey;
+- for a crew's lair (Crew and Lair rules at a Blades in the Dark table): Tier, hold, rep, heat,
+  wanted level, coin and crew xp.
+
+The module replays each bastion from the party log with OpenBastion's own engine and rules,
+copied into `vendor/openbastion`. Nothing about bastions has to be set up.
+
+- **The GM:**
+  - **Give an order** to any facility (a `holding.order`);
+  - **Advance time** (a `time.advance`: the bastion runs its days, or for a crew's lair, a
+    downtime phase is a turn);
+  - for a crew, **A score happened…** (a `score` order, with a preview of the payoff and heat).
+- **A player** proposes an order for a facility of their own character. It waits in the GM's
+  **Pending** list, and once accepted it goes to the table as that character's order.
+- **OpenBastion does the work.** The master's OpenBastion carries out the orders and reports
+  after each advance, and the report shows here. **Open in OpenBastion** opens the party's table
+  in OpenBastion. Its address is a module setting.
 
 **Who sees a shown journal entry.** Showing an entry or a page to chosen players (Foundry's
 *Show Players* dialog with players ticked, or `Journal.show` with `users`) seals it for the
@@ -133,18 +174,46 @@ these:
   client id to Lilienstern's `LIL_TABULA_AUDIENCES`, and set it in the module's settings
   (*Sign-in application*).
 
-**Secrets in Foundry.** A sealed handout is sealed on the table's server and on the players'
-other devices. Inside Foundry, its journal entry is limited to the players it is for, as any
-GM-secret journal entry is. Foundry still sends world documents to every client.
+**Secrets in Foundry: the limit.** A sealed handout is encrypted for the GM's devices and for
+every device its players have published keys from (AOTM's apps, OpenBastion, another Foundry
+world). On the table's server and in the log it is ciphertext only.
+
+A player who plays only in Foundry has no device keys: the GM's Foundry is the only device they
+use. Their handout is still addressed to their seat (the log says it was for them), but no
+sealed copy exists for them. The GM's browser opens it and writes it into a journal entry that
+only they (and the GMs) may observe. The Send a handout dialog shows which seats have keys, and
+the GM is told after sending.
+
+Inside Foundry, that permission hides the entry from other players' screens, like any
+GM-secret journal entry. **It is not encryption.** Foundry's server sends every world document
+to every connected client, so another player with the browser's developer tools could read it.
+Use AOTM for a secret that must stay secret from the other players at the same Foundry world.
 
 **https.** Sealed handouts and the sign-in window need a secure page: https, or localhost.
 Over plain http, handouts go public only. Use the code, or paste a token, to sign in.
 
+## Foundry 13
+
+The code was reviewed for Foundry 13:
+
+- the Table tab is an `AbstractSidebarTab` added to `Sidebar.TABS`;
+- the dialogs and the Bastion window are `ApplicationV2`;
+- the chat cards use `renderChatMessageHTML`;
+- the settings window is found where v13 keeps it;
+- `loadTemplates` is used from `foundry.applications.handlebars`;
+- there are no global classes that v13 removed.
+
+The fake-Foundry tests build the tab on both sidebars. Version 0.1 was played end to end on
+Foundry 13 (Blades). Version 0.2 was tested live on Foundry 12.343 only: the Bastion window, the
+new dialogs and the party picker have not run on a real Foundry 13.
+
 ## Develop
 
 - `node --test test/*.test.mjs` runs the unit tests (Node 22), with a minimal fake Foundry.
-- `node tools/vendor.mjs` refreshes `vendor/` from its sources. `vendor/VENDOR.md` lists
-  them: Tabula's reference library and models, and AOTM's slot tables and helpers.
+- `node tools/vendor.mjs` refreshes `vendor/` from its sources. `vendor/VENDOR.md` lists them:
+  - Tabula's reference library and models;
+  - AOTM's slot tables and helpers;
+  - OpenBastion's engine, its replay, its storey renderer and its rules packages.
 - The design is in Tabula's
   [integrations/foundry.md](https://github.com/openfantasymap/table-protocol/blob/main/integrations/foundry.md).
 

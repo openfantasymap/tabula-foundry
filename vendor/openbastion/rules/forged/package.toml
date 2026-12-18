@@ -1,0 +1,151 @@
+# Crew and Lair (Forged in the Dark): a crew's hideout, run between its scores.
+#
+# The lair is one building (its rooms are the crew's upgrades); a turn is a downtime phase; the
+# crew's tracks, claims, cohorts, factions and downtime activities are in crew.toml ([crew]), and
+# OpenBastion's engine runs them (js/crew.js). Compatible with Blades in the Dark: the mechanics
+# follow the Blades in the Dark SRD, in our own words; the city, its districts and factions here
+# are invented for OpenBastion, to be renamed and replaced by each group. See README.md.
+#
+# Written like the rules editor writes a bastion system (package.toml, params.toml, book.toml,
+# book.gbx), so a group can open it in the editor (menu › Rules › Your own rules) and make its own
+# variant from it.
+id = "forged"
+name = "Crew and Lair (Forged in the Dark)"
+name_it = "Banda e covo (Forged in the Dark)"
+text = "Your crew’s hideout, between scores. After each score the Dungeon Master enters the payoff and the heat; an entanglement may come; then each scoundrel picks two downtime activities (acquire an asset, a long-term project, recover, reduce heat, train, indulge a vice), rolled here. Rooms of the lair are the crew’s upgrades; claims, cohorts, faction clocks and raids too. Compatible with Blades in the Dark."
+text_it = "Il nascondiglio della vostra banda, tra un colpo e l’altro. Dopo ogni colpo il Master inserisce il bottino e il calore; può arrivare un intralcio; poi ogni canaglia sceglie due attività di pausa (procurarsi una risorsa, un progetto a lungo termine, curarsi, ridurre il calore, allenarsi, sfogare un vizio), tirate qui. Le stanze del covo sono le migliorie della banda; ci sono anche rivendicazioni, coorti, orologi delle fazioni e incursioni. Compatibile con Blades in the Dark."
+kind = "bastion"
+version = "1.0.0"
+namespace = "Book"
+license = "GPL-3.0-or-later (OpenBastion’s rules and words); the mechanics of the Blades in the Dark SRD, CC-BY-3.0"
+original = true
+authors = ["Marco Montanari"]
+source = "The Blades in the Dark SRD (https://bladesinthedark.com, CC-BY-3.0), in our own words; the example city is ours."
+attribution = "This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/)."
+requires = []
+replaces = ["openbastion", "srd52-lite"]
+params = "params.toml"
+scripts = ["book.gbx"]
+catalogues = ["book.toml", "crew.toml"]
+
+[engine]
+turn_days = $turn_days
+event_chance = 0
+threat_xp = 25
+fortune = [1]
+tile_cost = $tile_cost
+village_cost = $village_cost
+dig_cost_per_cell = $dig_cost_per_cell
+room_cost_per_square = 0
+room_days_per_square = 0
+storage_base = 1000000
+repair_share = 0
+start_season_day = 90
+
+[engine.start]
+"Coin" = $start_coin
+
+[[preset]]
+id = "srd"
+name = "By the book (SRD)"
+name_it = "Come da manuale (SRD)"
+text = "The Blades in the Dark SRD’s numbers: a heat track of 9, two downtime activities, entanglements after every score."
+text_it = "I numeri dello SRD di Blades in the Dark: calore su 9 caselle, due attività di pausa, un intralcio dopo ogni colpo."
+[preset.params]
+
+[[preset]]
+id = "gentle"
+name = "Gentler heat"
+name_it = "Calore più mite"
+text = "A heat track of 12, no extra heat for being at war, and restricted goods bring 1 heat, not 2: the law takes longer to come."
+text_it = "Calore su 12 caselle, nessun calore in più in guerra, e la merce proibita porta 1 calore invece di 2: la legge arriva più tardi."
+[preset.params]
+heat_track = 12
+war_heat = 0
+restricted_heat = 1
+
+[[preset]]
+id = "calm"
+name = "No entanglements"
+name_it = "Niente intralci"
+text = "No entanglement after a score, and no faction raids: the crew’s troubles are the ones the table plays out."
+text_it = "Nessun intralcio dopo un colpo e nessuna incursione delle fazioni: i guai della banda sono quelli che giocate al tavolo."
+[preset.params]
+[preset.toggles]
+entanglements = false
+attacks = false
+
+[[preset]]
+id = "solo"
+name = "Solo crew"
+name_it = "Banda di uno"
+text = "For one scoundrel and the Dungeon Master: three downtime activities (two at war), and six upgrade boxes to start (room for a cohort)."
+text_it = "Per una canaglia sola e il Master: tre attività di pausa (due in guerra) e sei caselle di miglioria per iniziare (c’è posto per una coorte)."
+[preset.params]
+activities = 3
+activities_war = 2
+start_upgrades = 6
+
+[[toggle]]
+id = "entanglements"
+name = "Entanglements"
+name_it = "Intralci"
+default = true
+text = "After a score, roll for an entanglement (the wanted level’s dice, the heat’s column)."
+text_it = "Dopo un colpo si tira un intralcio (i dadi del livello di ricercati, la colonna del calore)."
+
+[[toggle]]
+id = "heat"
+name = "Heat"
+name_it = "Calore"
+default = true
+text = "Scores bring heat, and a full heat track a wanted level. Off: no heat at all."
+text_it = "I colpi portano calore, e una traccia piena un livello di ricercati. Spento: niente calore."
+
+[[toggle]]
+id = "attacks"
+name = "Raids on the lair"
+name_it = "Incursioni nel covo"
+default = true
+text = "A rival’s clock can end in a raid, and the Dungeon Master can stage one: fought out with fortune rolls."
+text_it = "L’orologio di una rivale può finire in un’incursione, e il Master può organizzarne una: si risolve con tiri di fortuna."
+
+[[toggle]]
+id = "vice"
+name = "Vice’s pull"
+name_it = "Il richiamo del vizio"
+default = true
+text = "A scoundrel with trauma who does not indulge their vice in a downtime takes stress equal to their trauma."
+text_it = "Una canaglia con traumi che non sfoga il suo vizio in una pausa prende stress pari ai suoi traumi."
+
+[[toggle]]
+id = "war"
+name = "War"
+name_it = "Guerra"
+default = true
+text = "At −3 with a faction the crew is at war: +1 heat a score, hold drops one, one downtime activity each."
+text_it = "A −3 con una fazione la banda è in guerra: +1 calore a colpo, la presa scende di uno, un’attività di pausa a testa."
+
+[[toggle]]
+id = "costs"
+name = "Costs"
+name_it = "Costi"
+default = true
+text = "Rooms and upgrades cost upgrade boxes, extra activities and raised results cost coin. Off: everything is free (a sandbox)."
+text_it = "Stanze e migliorie costano caselle di miglioria, attività in più e risultati migliorati costano monete. Spento: tutto è gratis (una sabbiera)."
+
+[[toggle]]
+id = "approve"
+name = "The Dungeon Master approves"
+name_it = "Il Master approva"
+default = false
+text = "Online: players’ activities and building wait for the Dungeon Master to accept them."
+text_it = "Online: le attività e le costruzioni dei giocatori attendono che il Master le accetti."
+
+[[toggle]]
+id = "party"
+name = "Party play"
+name_it = "Gioco di gruppo"
+default = true
+text = "Several scoundrels, each with their own downtime; online rooms."
+text_it = "Più canaglie, ognuna con la sua pausa; stanze online."

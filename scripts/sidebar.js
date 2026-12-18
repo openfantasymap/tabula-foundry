@@ -3,6 +3,7 @@
 // Foundry versions; the tab itself is a v13 AbstractSidebarTab or a v12 SidebarTab.
 import { MODULE, get } from './settings.js';
 import { L } from './i18n.js';
+import { rerenderBastion } from './window.js';
 
 export const TEMPLATE = `modules/${MODULE}/templates/table.hbs`;
 const ICON = 'fa-solid fa-people-group';
@@ -63,6 +64,7 @@ export function rerender() {
   clearTimeout(soon);
   soon = setTimeout(() => {
     try { if (ui.tabula?.rendered) ui.tabula.render(v13() ? {} : false); } catch (e) { console.warn('tabula: render', e); }
+    rerenderBastion();
   }, 100);
 }
 

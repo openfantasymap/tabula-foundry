@@ -1,4 +1,4 @@
-// Vendored from openfantasymap/charsheet src/app/derive.ts at aa8a288 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
+// Vendored from openfantasymap/charsheet src/app/derive.ts at de44595 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
 /**
  * Derived values: the numbers a system computes from what a character stores. A sheet binds the
  * "prepared" paths (`system.skills.acrobatics.value`, `system.attributes.ac.value`); a Roll20

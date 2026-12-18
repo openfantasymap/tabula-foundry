@@ -1,4 +1,4 @@
-// Vendored from openfantasymap/charsheet src/app/live/holder.ts at aa8a288 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
+// Vendored from openfantasymap/charsheet src/app/live/holder.ts at de44595 (tools/vendor.mjs: types erased). GPL-3.0-or-later.
 const SHEET_OPS = ['adjust', 'set', 'item.add', 'item.remove', 'condition.add', 'condition.remove'];
 /** The last entry of party `pid` that a saved sheet reflects (0: none). */
 export function stampOf(sheet, pid) {

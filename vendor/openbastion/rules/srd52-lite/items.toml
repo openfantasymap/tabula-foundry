@@ -1,0 +1,318 @@
+# Equipment from the SRD 5.2.1 ("Equipment": weapons, armor, adventuring gear, mounts; "Magic
+# Items": a Spell Scroll (Level 1) is a Common item, 100 gp), with its price in gp. `kind` says
+# which of a bastion's stocks it can be taken from. Stable id: srd.<id>.
+
+[[item]]
+id = "club"
+name = "Club"
+name_it = "Randello"
+price = 0.1
+kind = "weapon"
+
+[[item]]
+id = "dagger"
+name = "Dagger"
+name_it = "Pugnale"
+price = 2
+kind = "weapon"
+
+[[item]]
+id = "handaxe"
+name = "Handaxe"
+name_it = "Ascia"
+price = 5
+kind = "weapon"
+
+[[item]]
+id = "javelin"
+name = "Javelin"
+name_it = "Giavellotto"
+price = 0.5
+kind = "weapon"
+
+[[item]]
+id = "mace"
+name = "Mace"
+name_it = "Mazza"
+price = 5
+kind = "weapon"
+
+[[item]]
+id = "quarterstaff"
+name = "Quarterstaff"
+name_it = "Bastone ferrato"
+price = 0.2
+kind = "weapon"
+
+[[item]]
+id = "spear"
+name = "Spear"
+name_it = "Lancia"
+price = 1
+kind = "weapon"
+
+[[item]]
+id = "light-crossbow"
+name = "Light Crossbow"
+name_it = "Balestra leggera"
+price = 25
+kind = "weapon"
+
+[[item]]
+id = "shortbow"
+name = "Shortbow"
+name_it = "Arco corto"
+price = 25
+kind = "weapon"
+
+[[item]]
+id = "battleaxe"
+name = "Battleaxe"
+name_it = "Ascia da battaglia"
+price = 10
+kind = "weapon"
+
+[[item]]
+id = "longsword"
+name = "Longsword"
+name_it = "Spada lunga"
+price = 15
+kind = "weapon"
+
+[[item]]
+id = "shortsword"
+name = "Shortsword"
+name_it = "Spada corta"
+price = 10
+kind = "weapon"
+
+[[item]]
+id = "warhammer"
+name = "Warhammer"
+name_it = "Martello da guerra"
+price = 15
+kind = "weapon"
+
+[[item]]
+id = "halberd"
+name = "Halberd"
+name_it = "Alabarda"
+price = 20
+kind = "weapon"
+
+[[item]]
+id = "pike"
+name = "Pike"
+name_it = "Picca"
+price = 5
+kind = "weapon"
+
+[[item]]
+id = "greatsword"
+name = "Greatsword"
+name_it = "Spadone"
+price = 50
+kind = "weapon"
+
+[[item]]
+id = "longbow"
+name = "Longbow"
+name_it = "Arco lungo"
+price = 50
+kind = "weapon"
+
+[[item]]
+id = "heavy-crossbow"
+name = "Heavy Crossbow"
+name_it = "Balestra pesante"
+price = 50
+kind = "weapon"
+
+[[item]]
+id = "arrows"
+name = "Arrows (20)"
+name_it = "Frecce (20)"
+price = 1
+kind = "weapon"
+
+[[item]]
+id = "bolts"
+name = "Bolts (20)"
+name_it = "Quadrelli (20)"
+price = 1
+kind = "weapon"
+
+[[item]]
+id = "padded-armor"
+name = "Padded Armor"
+name_it = "Armatura imbottita"
+price = 5
+kind = "armor"
+
+[[item]]
+id = "leather-armor"
+name = "Leather Armor"
+name_it = "Armatura di cuoio"
+price = 10
+kind = "armor"
+
+[[item]]
+id = "studded-leather-armor"
+name = "Studded Leather Armor"
+name_it = "Armatura di cuoio borchiato"
+price = 45
+kind = "armor"
+
+[[item]]
+id = "hide-armor"
+name = "Hide Armor"
+name_it = "Armatura di pelle"
+price = 10
+kind = "armor"
+
+[[item]]
+id = "chain-shirt"
+name = "Chain Shirt"
+name_it = "Giaco di maglia"
+price = 50
+kind = "armor"
+
+[[item]]
+id = "scale-mail"
+name = "Scale Mail"
+name_it = "Corazza a scaglie"
+price = 50
+kind = "armor"
+
+[[item]]
+id = "breastplate"
+name = "Breastplate"
+name_it = "Corazza di piastre"
+price = 400
+kind = "armor"
+
+[[item]]
+id = "half-plate-armor"
+name = "Half Plate Armor"
+name_it = "Mezza armatura"
+price = 750
+kind = "armor"
+
+[[item]]
+id = "ring-mail"
+name = "Ring Mail"
+name_it = "Armatura ad anelli"
+price = 30
+kind = "armor"
+
+[[item]]
+id = "chain-mail"
+name = "Chain Mail"
+name_it = "Cotta di maglia"
+price = 75
+kind = "armor"
+
+[[item]]
+id = "splint-armor"
+name = "Splint Armor"
+name_it = "Armatura a strisce"
+price = 200
+kind = "armor"
+
+[[item]]
+id = "plate-armor"
+name = "Plate Armor"
+name_it = "Armatura completa"
+price = 1500
+kind = "armor"
+
+[[item]]
+id = "shield"
+name = "Shield"
+name_it = "Scudo"
+price = 10
+kind = "armor"
+
+[[item]]
+id = "potion-of-healing"
+name = "Potion of Healing"
+name_it = "Pozione di guarigione"
+price = 50
+kind = "potion"
+
+[[item]]
+id = "spell-scroll-1"
+name = "Spell Scroll (Level 1)"
+name_it = "Pergamena magica (1° livello)"
+price = 100
+kind = "scroll"
+
+[[item]]
+id = "rations"
+name = "Rations"
+name_it = "Razioni"
+price = 0.5
+kind = "food"
+
+[[item]]
+id = "healers-kit"
+name = "Healer’s Kit"
+name_it = "Kit del guaritore"
+price = 5
+kind = "gear"
+
+[[item]]
+id = "holy-water"
+name = "Holy Water"
+name_it = "Acqua santa"
+price = 25
+kind = "gear"
+
+[[item]]
+id = "antitoxin"
+name = "Antitoxin"
+name_it = "Antitossina"
+price = 50
+kind = "gear"
+
+[[item]]
+id = "riding-horse"
+name = "Riding Horse"
+name_it = "Cavallo da sella"
+price = 75
+kind = "mount"
+
+[[item]]
+id = "draft-horse"
+name = "Draft Horse"
+name_it = "Cavallo da tiro"
+price = 50
+kind = "mount"
+
+[[item]]
+id = "pony"
+name = "Pony"
+name_it = "Pony"
+price = 30
+kind = "mount"
+
+[[item]]
+id = "mule"
+name = "Mule"
+name_it = "Mulo"
+price = 8
+kind = "mount"
+
+[[item]]
+id = "mastiff"
+name = "Mastiff"
+name_it = "Mastino"
+price = 25
+kind = "mount"
+
+[[item]]
+id = "warhorse"
+name = "Warhorse"
+name_it = "Cavallo da guerra"
+price = 400
+kind = "mount"

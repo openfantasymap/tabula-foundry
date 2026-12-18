@@ -1,7 +1,7 @@
 /* Tabula for Foundry VTT: the Table tab, its dialogs and its chat cards, in Foundry's own look
    (its fonts, colours and buttons), for Foundry 12 and 13, light and dark. */
 
-.tabula-tab {
+.tabula-tab, .tabula-bastion-view, .tabula-dialog {
   --tabula-ok: #2e7d32;
   --tabula-wait: #b26a00;
   --tabula-bad: #b3261e;
@@ -98,3 +98,31 @@
 .tabula-card .tabula-answers { list-style: none; margin: 0.2rem 0; padding: 0; }
 .tabula-card .tabula-answers li { display: flex; justify-content: space-between; gap: 0.4rem; border-bottom: 1px dotted rgba(127, 127, 127, 0.35); }
 .tabula-card button.tabula-roll { margin-top: 0.3rem; }
+
+/* Bastions (OpenBastion holdings): the Table tab's cards and the Bastion window. */
+.tabula-bastion-card { border: 1px solid var(--tabula-line); border-radius: 4px; padding: 0.35rem 0.45rem; margin-bottom: 0.4rem; }
+.tabula-bastion-card .tabula-actions { flex-wrap: wrap; align-items: center; }
+.tabula-link { white-space: nowrap; }
+.tabula-warn { color: var(--tabula-bad); }
+.tabula-ok { color: var(--tabula-ok); }
+.tabula-bastion-view { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.5rem; }
+.tabula-bastion-top h2 { margin: 0; border: none; }
+.tabula-picks { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tabula-picks a { padding: 0.1rem 0.5rem; border: 1px solid var(--tabula-line); border-radius: 3px; }
+.tabula-picks a.on { background: var(--tabula-soft); font-weight: bold; }
+.tabula-facilities { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+.tabula-facilities th, .tabula-facilities td { text-align: left; padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--tabula-line); vertical-align: top; }
+.tabula-facilities tr.mine td:first-child { border-left: 3px solid var(--tabula-ok); }
+.tabula-facilities button { white-space: nowrap; line-height: 1.6; padding: 0 0.4rem; width: auto; }
+.tabula-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.5rem; }
+.tabula-plans figure { margin: 0; background: #fff; border: 1px solid var(--tabula-line); border-radius: 3px; padding: 0.25rem; }
+.tabula-plans img { width: 100%; height: auto; border: none; display: block; }
+.tabula-plans figcaption { color: #222; text-align: center; font-size: 0.9em; }
+.tabula-notes { margin: 0.25rem 0; padding-left: 1.1rem; font-size: 0.92em; }
+.tabula-howto { margin-top: 0.4rem; }
+.tabula-howto ol { padding-left: 1.2rem; }
+.tabula-code-line { display: block; user-select: all; white-space: normal; word-break: break-all; overflow-wrap: anywhere; margin: 0.2rem 0; }
+.tabula-preview { font-weight: bold; }
+.tabula-bastion-view h3, .tabula-bastion-view h4 { color: inherit; text-shadow: none; opacity: 1; }
+.tabula-bastion-view h3 { border-bottom: 1px solid var(--tabula-line); margin: 0.2rem 0 0.3rem; }
+.tabula-dialog select[size] { height: auto; }

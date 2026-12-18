@@ -1,0 +1,548 @@
+# OpenBastion's economy, in GlassBox. One tick is one day.
+#
+# Units (see facilities.toml): every area of a facility is a unit, Bastion.<facility> while idle
+# and Bastion.<facility>.<order> while it carries out an order; hirelings are Srd.hireling.*
+# units and defenders Bastion.defender.* units, standing where they work. A hireling's day of work
+# (agent Labour.skilled or Labour.untrained, from srd52-lite) goes to the facility at its place;
+# a facility's order takes as much as its rules need and gives in proportion to what it got.
+#
+# Switches are global resources the engine keeps at 1 (on) or 0 (off): Bastion.Switch.<id>.
+
+# ---------------------------------------------------------------------------------------------
+# People: rations, and defenders' pay
+
+unitRule rations
+    appliesTo Srd.hireling.skilled Srd.hireling.untrained Bastion.defender.guard Bastion.defender.acolyte Bastion.defender.scout Bastion.defender.veteran Bastion.defender.knight Bastion.defender.captain
+    global Bastion.Food in $ration
+end
+
+# A defender is a skilled hireling (a mercenary): at least the SRD's pay...
+unitRule defender-pay
+    appliesTo Bastion.defender.guard Bastion.defender.acolyte Bastion.defender.scout Bastion.defender.veteran Bastion.defender.knight Bastion.defender.captain
+    global Coin in $srd_wage_skilled
+    map World.Danger in 0.2 radius 1
+end
+
+# ...and experts ask for more (original rates, on top of the minimum).
+unitRule scout-pay
+    appliesTo Bastion.defender.scout
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 1
+end
+
+unitRule veteran-pay
+    appliesTo Bastion.defender.veteran
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 8
+end
+
+unitRule knight-pay
+    appliesTo Bastion.defender.knight
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 10
+end
+
+unitRule captain-pay
+    appliesTo Bastion.defender.captain
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 13
+end
+
+# A mastiff is fed like any animal (SRD: feed, 5 cp a day).
+unitRule mastiff-feed
+    appliesTo Bastion.defender.mastiff
+    global Coin in $srd_feed
+end
+
+# ---------------------------------------------------------------------------------------------
+# Upkeep: every area of a facility, idle or at work, a day
+
+unitRule upkeep-small
+    appliesTo Bastion.well Bastion.grove Bastion.storeroom Bastion.crypt Bastion.crypt.rites Bastion.lake Bastion.lake.fish Bastion.grove.tend Bastion.farm Bastion.farm.gather Bastion.lumber Bastion.lumber.gather Bastion.quarry Bastion.quarry.gather Bastion.herbgarden Bastion.herbgarden.gather Bastion.herbgarden.brew Bastion.woolshed Bastion.woolshed.shear Bastion.woolshed.breed Bastion.digsite Bastion.digsite.excavate
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 0.1
+end
+
+unitRule upkeep-medium
+    appliesTo Bastion.minehead Bastion.minehead.gather Bastion.watermill Bastion.watermill.mill Bastion.watchtower Bastion.watchtower.watch Bastion.archery Bastion.archery.train Bastion.vault Bastion.kitchen Bastion.kitchen.cook Bastion.grotto Bastion.grotto.study Bastion.grotto.cut Bastion.armoury Bastion.guardroom
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 0.2
+end
+
+unitRule upkeep-large
+    appliesTo Bastion.walls Bastion.barracks Bastion.barracks.drill Bastion.barracks.recruit Bastion.blacksmith Bastion.blacksmith.arms Bastion.blacksmith.armour Bastion.tavern Bastion.tavern.serve Bastion.tavern.rumours Bastion.tavern.hire Bastion.forge Bastion.forge.arms Bastion.forge.armour Bastion.prison Bastion.prison.question Bastion.prison.ransom Bastion.mine Bastion.mine.dig
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 0.3
+end
+
+unitRule upkeep-grand
+    appliesTo Bastion.keep Bastion.keep.council Bastion.keep.audience Bastion.keep.dues Bastion.market Bastion.market.sell Bastion.market.sellstock Bastion.shrine Bastion.shrine.services Bastion.shrine.vigil Bastion.catapult Bastion.harbour Bastion.harbour.fish Bastion.harbour.ship Bastion.hall Bastion.hall.feast Bastion.chapel Bastion.chapel.vigil Bastion.chapel.services Bastion.library Bastion.library.study Bastion.library.scrolls
+    test global Bastion.Switch.upkeep atLeast 1
+    global Coin in 0.4
+end
+
+# ---------------------------------------------------------------------------------------------
+# The keep
+
+unitRule keep
+    appliesTo Bastion.keep Bastion.keep.council Bastion.keep.audience Bastion.keep.dues
+    map World.Renown out 0.2 radius 1
+    map Bastion.Calm out 0.5
+end
+
+# People come to the gate looking for work: a recruit every 10 days while there are people near.
+unitRule keep-gate
+    appliesTo Bastion.keep Bastion.keep.council Bastion.keep.audience Bastion.keep.dues
+    map World.Population greater 0.5
+    map World.Population in 0.2 radius 1
+    global Bastion.Recruits out 0.1
+end
+
+unitRule keep-council
+    appliesTo Bastion.keep.council
+    agent Labour.skilled in 1
+    global Coin in 1
+    global Bastion.Favour out 0.1
+    map World.Renown out 0.5 radius 1
+end
+
+unitRule keep-audience
+    appliesTo Bastion.keep.audience
+    agent Labour.skilled in 1
+    global Bastion.Intel out 0.3
+    map World.Danger in 1 radius 2
+end
+
+# A steward collects the dues and tolls owed to the bastion by the people round it.
+unitRule keep-dues
+    appliesTo Bastion.keep.dues
+    map World.Population greater 0.2
+    agent Labour.skilled in 1
+    global Coin out 5
+end
+
+# ---------------------------------------------------------------------------------------------
+# Gathering: what the land round a facility gives, a day of work at a time
+
+unitRule farm-summer
+    appliesTo Bastion.farm.gather
+    map Bastion.land.Grain greater 0.4
+    map World.Season greater 0.4
+    agent Labour.untrained in 3
+    global Bastion.Food out 12
+end
+
+unitRule farm-winter
+    appliesTo Bastion.farm.gather
+    map Bastion.land.Grain greater 0.4
+    map World.Season atMost 0.4
+    agent Labour.untrained in 3
+    global Bastion.Food out 4
+end
+
+unitRule lumber
+    appliesTo Bastion.lumber.gather
+    map Bastion.land.Wood greater 0.4
+    agent Labour.untrained in 3
+    global Bastion.Timber out 4.5
+end
+
+unitRule quarry
+    appliesTo Bastion.quarry.gather
+    map Bastion.land.Rock greater 0.4
+    agent Labour.untrained in 3
+    global Bastion.Stone out 3.6
+end
+
+unitRule minehead
+    appliesTo Bastion.minehead.gather
+    map Bastion.land.Ore greater 0.4
+    agent Labour.untrained in 3
+    global Bastion.Iron out 2.4
+    global Bastion.Gems out 0.9
+end
+
+unitRule herbs-summer
+    appliesTo Bastion.herbgarden.gather
+    map Bastion.land.Wild greater 0.4
+    map World.Season greater 0.4
+    agent Labour.untrained in 2
+    global Bastion.Herbs out 4
+end
+
+unitRule herbs-winter
+    appliesTo Bastion.herbgarden.gather
+    map Bastion.land.Wild greater 0.4
+    map World.Season atMost 0.4
+    agent Labour.untrained in 2
+    global Bastion.Herbs out 1
+end
+
+unitRule shear
+    appliesTo Bastion.woolshed.shear
+    map Bastion.land.Fleece greater 0.4
+    agent Labour.untrained in 2
+    global Bastion.Cloth out 1.6
+end
+
+unitRule mill
+    appliesTo Bastion.watermill.mill
+    map Bastion.land.Water greater 0.4
+    agent Labour.untrained in 2
+    global Bastion.Food out 3
+    global Coin out 1
+end
+
+unitRule fishing
+    appliesTo Bastion.harbour.fish
+    map Bastion.land.Fish greater 0.3
+    agent Labour.untrained in 2
+    global Bastion.Food out 6
+end
+
+unitRule excavate
+    appliesTo Bastion.digsite.excavate
+    map Bastion.land.Ruins greater 0.4
+    agent Labour.untrained in 2
+    global Bastion.Relics out 2
+    global Bastion.Lore out 0.2
+end
+
+unitRule deep-mine
+    appliesTo Bastion.mine.dig
+    agent Labour.untrained in 3
+    global Bastion.Iron out 2.4
+    global Bastion.Stone out 1.2
+    global Bastion.Gems out 1.2
+end
+
+unitRule fishpond
+    appliesTo Bastion.lake.fish
+    agent Labour.untrained in 2
+    global Bastion.Food out 5
+end
+
+unitRule mushrooms
+    appliesTo Bastion.grove.tend
+    agent Labour.untrained in 2
+    global Bastion.Food out 3
+    global Bastion.Herbs out 2
+end
+
+unitRule cut-crystals
+    appliesTo Bastion.grotto.cut
+    agent Labour.skilled in 1
+    global Bastion.Gems out 3
+end
+
+# ---------------------------------------------------------------------------------------------
+# Crafting, at the SRD's pace: a crafter makes 10 gp of goods a day from materials worth half
+# (here 4 gp of coin and half a bar of iron, worth 1 gp, per smith).
+
+unitRule forge-arms
+    appliesTo Bastion.blacksmith.arms Bastion.forge.arms
+    agent Labour.skilled in 2
+    global Coin in 8
+    global Bastion.Iron in 1
+    global Bastion.Stock.arms out 20
+end
+
+unitRule forge-armour
+    appliesTo Bastion.blacksmith.armour Bastion.forge.armour
+    agent Labour.skilled in 2
+    global Coin in 8
+    global Bastion.Iron in 1
+    global Bastion.Stock.armour out 20
+end
+
+# A Potion of Healing: 25 gp of raw material (10 herbs and 15 gp) over 1 day.
+unitRule brew
+    appliesTo Bastion.herbgarden.brew
+    agent Labour.skilled in 1
+    global Bastion.Herbs in 10
+    global Coin in 15
+    global Bastion.Stock.potions out 1
+end
+
+# A Spell Scroll (Level 1): 25 gp, 1 day, for each scribe.
+unitRule scrolls
+    appliesTo Bastion.library.scrolls
+    agent Labour.skilled in 2
+    global Coin in 50
+    global Bastion.Stock.scrolls out 2
+end
+
+unitRule breed
+    appliesTo Bastion.woolshed.breed
+    map Bastion.land.Fleece greater 0.4
+    agent Labour.untrained in 2
+    global Bastion.Food in 2
+    global Bastion.Stock.mounts out 3
+end
+
+# ---------------------------------------------------------------------------------------------
+# Trade: the market sells where the world wants it, taking market demand from around it
+
+unitRule sell-food
+    appliesTo Bastion.market.sell
+    test global Bastion.Food greater 100
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Food in 10
+    map World.Demand in 0.5 radius 1
+    global Coin out 5
+end
+
+unitRule sell-timber
+    appliesTo Bastion.market.sell
+    test global Bastion.Timber greater 20
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Timber in 5
+    map World.Demand in 0.5 radius 1
+    global Coin out 5
+end
+
+unitRule sell-stone
+    appliesTo Bastion.market.sell
+    test global Bastion.Stone greater 20
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Stone in 5
+    map World.Demand in 0.5 radius 1
+    global Coin out 5
+end
+
+unitRule sell-iron
+    appliesTo Bastion.market.sell
+    test global Bastion.Iron greater 20
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Iron in 3
+    map World.Demand in 0.5 radius 1
+    global Coin out 6
+end
+
+unitRule sell-cloth
+    appliesTo Bastion.market.sell
+    test global Bastion.Cloth greater 20
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Cloth in 3
+    map World.Demand in 0.5 radius 1
+    global Coin out 6
+end
+
+unitRule sell-herbs
+    appliesTo Bastion.market.sell
+    test global Bastion.Herbs greater 20
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Herbs in 5
+    map World.Demand in 0.5 radius 1
+    global Coin out 5
+end
+
+unitRule sell-valuables
+    appliesTo Bastion.market.sell
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Gems in 10
+    map World.Demand in 0.5 radius 1
+    global Coin out 10
+end
+
+unitRule sell-relics
+    appliesTo Bastion.market.sell
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.12
+    global Bastion.Relics in 10
+    map World.Demand in 0.5 radius 1
+    global Coin out 10
+end
+
+# Equipment fetches half its cost (SRD).
+unitRule sell-arms
+    appliesTo Bastion.market.sellstock
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.3
+    global Bastion.Stock.arms in 20
+    map World.Demand in 1 radius 1
+    global Coin out 10
+end
+
+unitRule sell-armour
+    appliesTo Bastion.market.sellstock
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.3
+    global Bastion.Stock.armour in 20
+    map World.Demand in 1 radius 1
+    global Coin out 10
+end
+
+unitRule sell-mounts
+    appliesTo Bastion.market.sellstock
+    map World.Demand greater 0.2
+    agent Labour.skilled in 0.3
+    global Bastion.Stock.mounts in 20
+    map World.Demand in 1 radius 1
+    global Coin out 10
+end
+
+unitRule ship-cloth
+    appliesTo Bastion.harbour.ship
+    test global Bastion.Cloth greater 5
+    agent Labour.skilled in 1
+    global Bastion.Cloth in 5
+    global Coin out 12
+end
+
+unitRule serve
+    appliesTo Bastion.tavern.serve
+    map World.Prosperity greater 0.5
+    agent Labour.skilled in 1
+    global Bastion.Food in 3
+    global Coin out 6
+    map World.Renown out 0.2 radius 2
+end
+
+unitRule rumours
+    appliesTo Bastion.tavern.rumours
+    agent Labour.skilled in 1
+    global Coin in 0.5
+    global Bastion.Intel out 0.5
+end
+
+unitRule find-recruits
+    appliesTo Bastion.tavern.hire
+    map World.Population greater 0.5
+    agent Labour.skilled in 1
+    map World.Population in 0.3 radius 2
+    global Bastion.Recruits out 0.15
+end
+
+unitRule services
+    appliesTo Bastion.shrine.services Bastion.chapel.services
+    map World.Population greater 0.3
+    agent Labour.skilled in 1
+    global Coin out 4
+end
+
+unitRule ransom
+    appliesTo Bastion.prison.ransom
+    agent Labour.skilled in 1
+    global Bastion.Captives in 0.05
+    global Coin out 2.5
+end
+
+# Coin in the vault earns a little: at most 0.3 gp a day.
+unitRule vault-interest
+    appliesTo Bastion.vault
+    global Coin in 300
+    global Coin out 300.3
+end
+
+# ---------------------------------------------------------------------------------------------
+# Calm, favours and renown
+
+unitRule hallowed
+    appliesTo Bastion.shrine Bastion.shrine.services Bastion.shrine.vigil Bastion.chapel Bastion.chapel.vigil Bastion.chapel.services
+    map Bastion.Calm out 1 radius 1
+end
+
+unitRule vigil
+    appliesTo Bastion.shrine.vigil Bastion.chapel.vigil
+    agent Labour.skilled in 1
+    map Bastion.Calm out 3 radius 3
+    global Bastion.Favour out 0.05
+end
+
+unitRule well-water
+    appliesTo Bastion.well
+    map Bastion.Calm out 0.5
+end
+
+unitRule kitchen-fire
+    appliesTo Bastion.kitchen Bastion.kitchen.cook
+    map Bastion.Calm out 0.5
+end
+
+unitRule cook
+    appliesTo Bastion.kitchen.cook
+    agent Labour.skilled in 1
+    global Bastion.Food in 6
+    map Bastion.Calm out 3 radius 4
+end
+
+unitRule feast
+    appliesTo Bastion.hall.feast
+    agent Labour.skilled in 1
+    global Coin in 4
+    global Bastion.Food in 10
+    global Bastion.Favour out 0.25
+    map Bastion.Calm out 4 radius 4
+    map World.Renown out 1 radius 2
+end
+
+unitRule rites
+    appliesTo Bastion.crypt.rites
+    agent Labour.skilled in 1
+    global Coin in 0.3
+    map Bastion.Calm out 1 radius 2
+    global Bastion.Omens out 0.1
+end
+
+# ---------------------------------------------------------------------------------------------
+# Knowledge
+
+unitRule study
+    appliesTo Bastion.library.study
+    agent Labour.skilled in 2
+    global Bastion.Lore out 0.8
+end
+
+unitRule grotto-study
+    appliesTo Bastion.grotto.study
+    agent Labour.skilled in 1
+    global Bastion.Lore out 0.6
+end
+
+unitRule question
+    appliesTo Bastion.prison.question
+    test global Bastion.Captives atLeast 1
+    agent Labour.skilled in 1
+    global Bastion.Intel out 0.5
+end
+
+# ---------------------------------------------------------------------------------------------
+# Defence
+
+unitRule watch
+    appliesTo Bastion.watchtower.watch
+    agent Labour.skilled in 1
+    map World.Danger in 2 radius 3
+    global Bastion.Intel out 0.1
+    log Watch 1
+end
+
+unitRule drill
+    appliesTo Bastion.barracks.drill
+    agent Labour.skilled in 1
+    global Coin in 1
+    log Drill 1
+end
+
+unitRule recruit
+    appliesTo Bastion.barracks.recruit
+    map World.Population greater 0.3
+    agent Labour.skilled in 1
+    map World.Population in 0.5 radius 3
+    global Bastion.Recruits out 0.25
+end
+
+unitRule train
+    appliesTo Bastion.archery.train
+    agent Labour.skilled in 1
+    global Coin in 1
+    global Bastion.Training out 0.1
+end

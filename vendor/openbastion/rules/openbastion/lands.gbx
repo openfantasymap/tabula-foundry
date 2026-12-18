@@ -1,0 +1,72 @@
+# The land of the bastion, above ground. Every tile laid is a unit of its land (a mixed tile is
+# a unit of each of its two lands) and gives its map to the tiles round it: a lumber camp works
+# where Woodland is high, a farm where Fields are. A map fades by half a day (package.toml), so
+# a place holds about what the land within one tile gives: 1 on the land itself, 0.5 for each
+# such tile next to it.
+
+unitRule land-forest
+    appliesTo Bastion.land.forest
+    map Bastion.land.Wood out 1 radius 1
+end
+
+unitRule land-field
+    appliesTo Bastion.land.field
+    map Bastion.land.Grain out 1 radius 1
+end
+
+unitRule land-meadow
+    appliesTo Bastion.land.meadow
+    map Bastion.land.Wild out 0.6 radius 1
+    map Bastion.Calm out 0.2
+end
+
+unitRule land-marsh
+    appliesTo Bastion.land.marsh
+    map Bastion.land.Wild out 1 radius 1
+end
+
+unitRule land-pasture
+    appliesTo Bastion.land.pasture
+    map Bastion.land.Fleece out 1 radius 1
+end
+
+unitRule land-mountain
+    appliesTo Bastion.land.mountain
+    map Bastion.land.Ore out 1 radius 1
+    map Bastion.land.Rock out 0.5 radius 1
+end
+
+unitRule land-hills
+    appliesTo Bastion.land.hills
+    map Bastion.land.Rock out 1 radius 1
+end
+
+unitRule land-ruins
+    appliesTo Bastion.land.ruins
+    map Bastion.land.Ruins out 1 radius 1
+end
+
+unitRule land-river
+    appliesTo Bastion.land.river
+    map Bastion.land.Water out 1 radius 1
+    map Bastion.land.Fish out 0.4 radius 1
+end
+
+unitRule land-sea
+    appliesTo Bastion.land.sea
+    map Bastion.land.Fish out 1 radius 1
+end
+
+# Tenants: every village tile pays rent, and its people are there to hire and to serve.
+unitRule land-village
+    appliesTo Bastion.land.village
+    global Coin out $rent_village
+    map World.Population out 0.3 radius 1
+end
+
+# A road brings travellers (prosperity) and takes a little of the danger.
+unitRule land-road
+    appliesTo Bastion.land.road
+    map World.Prosperity out 0.1 radius 1
+    map World.Danger in 0.05
+end
