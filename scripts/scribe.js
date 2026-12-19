@@ -211,11 +211,15 @@ export class Scribe {
     const line = this.transcript.byId.get(id);
     if (!line) return;
     const seats = this.transcript.seats;
+    const buttons = [...seats.map((s) => ({ action: s.key, label: s.label, icon: 'fa-solid fa-user', default: s.key === line.key })), { action: 'cancel', label: L('Dialog.Cancel'), icon: 'fa-solid fa-xmark' }];
     const choice = await D().wait({
       window: { title: L('Scribe.WhoWas'), icon: 'fa-solid fa-microphone-lines' },
-      position: { width: 420 },
+      // Room for every seat's button and Cancel on one line (Foundry's buttons do not shrink),
+      // as the module's other dialogs do; a big table wraps (styles: .tabula-scribe-who-dialog).
+      position: { width: Math.min(Math.max(420, 150 * buttons.length + 50), 900) },
+      classes: ['tabula-scribe-who-dialog'],
       content: `<div class="tabula-dialog"><p class="tabula-scribe-quote">“${esc(line.text)}”</p><p class="tabula-hint">${esc(L('Scribe.NowSaid', { name: line.label }))}</p></div>`,
-      buttons: [...seats.map((s) => ({ action: s.key, label: s.label, icon: 'fa-solid fa-user', default: s.key === line.key })), { action: 'cancel', label: L('Dialog.Cancel'), icon: 'fa-solid fa-xmark' }],
+      buttons,
       rejectClose: false,
     });
     if (!choice || choice === 'cancel' || choice === line.key) return;
@@ -274,7 +278,7 @@ export class Scribe {
       j = await JournalEntry.create({
         name: L('Scribe.JournalName', { n: s.number, date: new Date().toLocaleDateString(game.i18n.lang) }),
         folder: folder?.id, flags: { [MODULE]: { scribe: s.session } },
-        pages: [{ name: L('Scribe.Transcript'), type: 'text', text: { content, format: 1 } }],
+        pages: [{ name: L('Scribe.PageName'), type: 'text', text: { content, format: 1 } }],
       });
       return;
     }

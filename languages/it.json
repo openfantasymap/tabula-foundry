@@ -434,7 +434,8 @@
       },
       "JournalName": "Trascrizione, sessione {n} ({date})",
       "Copied": "Copiato.",
-      "CopyFailed": "Non riesco a copiare: seleziona il testo e copialo a mano."
+      "CopyFailed": "Non riesco a copiare: seleziona il testo e copialo a mano.",
+      "PageName": "Trascrizione"
     }
   }
 }

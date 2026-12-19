@@ -162,3 +162,5 @@
 .theme-light .tabula-scribe-who.who-3 { color: #2d6a39; } .theme-light .tabula-scribe-who.who-4 { color: #9a3d12; } .theme-light .tabula-scribe-who.who-5 { color: #4b4a9e; }
 .theme-light .tabula-scribe-who.who-6 { color: #0f6363; } .theme-light .tabula-scribe-who.who-7 { color: #6b4f2a; }
 .tabula-scribe-quote { font-style: italic; }
+.tabula-scribe-who-dialog .form-footer { flex-wrap: wrap; }
+.tabula-scribe-who-dialog .form-footer button { min-width: 8rem; }
