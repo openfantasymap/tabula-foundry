@@ -99,6 +99,14 @@
       "openbastion": {
         "Name": "Pagina di OpenBastion",
         "Hint": "Dove porta \"Apri in OpenBastion\": OpenBastion vi apre il tavolo del gruppo (con ?party=)."
+      },
+      "scribe": {
+        "Name": "Scrivano",
+        "Hint": "Lo scrivano che trascrive il tavolo e sa chi parla (il suo indirizzo). Vuoto: niente sezione Scrivano nella scheda Tavolo."
+      },
+      "scribeOut": {
+        "Name": "Scrivano: la trascrizione in Foundry",
+        "Hint": "Dove vanno le battute dello scrivano in questo mondo: da nessuna parte (solo la vista dal vivo nella scheda Tavolo), un messaggio in chat per battuta (per i GM e i giocatori di chi parla), o una voce del diario per sessione (solo GM)."
       }
     },
     "SignIn": {
@@ -356,6 +364,77 @@
       "LastReportTurn": "Ultimo rapporto: dopo il turno {n}",
       "Strong": "salda",
       "Weak": "debole"
+    },
+    "Scribe": {
+      "Title": "Scrivano",
+      "On": "sta trascrivendo",
+      "Off": "spento",
+      "Starting": "Avvio lo scrivano…",
+      "Stopping": "Fermo lo scrivano…",
+      "Retry": "Riprova",
+      "Dismiss": "Chiudi",
+      "Intro": "Lo scrivano mette per iscritto quello che si dice al tavolo e capisce chi l'ha detto. Un telefono al centro del tavolo (l'app TTT) fa da microfono; i giocatori con la scheda AOTM aperta possono accendere «Riconosci la mia voce», così le loro battute vanno a loro nome.",
+      "Langs": "Lingue parlate al tavolo",
+      "LangsHint": "Nessuna spuntata: lo scrivano indovina la lingua.",
+      "Lang": {
+        "it": "italiano",
+        "en": "inglese",
+        "de": "tedesco",
+        "fr": "francese",
+        "es": "spagnolo"
+      },
+      "LogIt": "Conserva la trascrizione nel registro del gruppo (ogni battuta per te e per il giocatore che l'ha detta)",
+      "OutLabel": "In Foundry",
+      "Out": {
+        "off": "Niente (solo la vista dal vivo)",
+        "chat": "Un messaggio in chat per battuta",
+        "journal": "Una voce del diario per sessione (solo GM)"
+      },
+      "NotWriter": "Lo scrivano si avvia dal client del GM che parla con il tavolo: apri questa scheda lì.",
+      "Start": "Avvia lo scrivano",
+      "MicText": "Inquadra questo codice con l'app TTT sul telefono al centro del tavolo, oppure mandagli il link.",
+      "QrAlt": "Codice QR per l'app TTT",
+      "MicOn": "Il microfono sta trasmettendo.",
+      "MicWaiting": "In attesa del microfono…",
+      "CopyTtt": "Copia il link per TTT",
+      "Seats": "I dispositivi dei giocatori",
+      "Device": {
+        "listening": "in ascolto",
+        "connected": "collegato, ancora nessun suono",
+        "off": "non in ascolto"
+      },
+      "CopyListen": "Copia link",
+      "SeatsHint": "Manda a ogni giocatore il suo link (una pagina che riconosce la sua voce sul telefono), oppure lascia che lo accenda dalla scheda AOTM.",
+      "Transcript": "Trascrizione dal vivo",
+      "Count": "{n} battute",
+      "LogErrors": "Il registro del gruppo ha rifiutato {n} battute.",
+      "FixHint": "Nome sbagliato? Fai clic e scegli chi ha parlato davvero. «?»: lo scrivano non è sicuro.",
+      "NoLines": "Ancora niente: le battute compaiono qualche secondo dopo essere state dette.",
+      "WhoWas": "Chi l'ha detto?",
+      "NowSaid": "Ora è assegnata a {name}.",
+      "Overlap": "più persone parlano insieme",
+      "Running": "Sessione {n} · lingue: {lang}",
+      "Stop": "Ferma lo scrivano",
+      "GM": "GM",
+      "NotAnnounced": "Lo scrivano è avviato, ma le schede dei giocatori non lo sanno ({why}): manda loro i link.",
+      "Stopped": "Lo scrivano si è fermato.",
+      "StoppedLogged": "Lo scrivano si è fermato; il registro del gruppo conserva la trascrizione ({n} battute).",
+      "EndedWhileAway": "La sessione dello scrivano avviata prima in questo browser è finita.",
+      "EndedByScribe": "La sessione dello scrivano è finita (il tempo è scaduto, o lo scrivano è ripartito). Riavvialo se ti serve.",
+      "Err": {
+        "down": "Ora lo scrivano non è raggiungibile. Controlla la connessione e riprova fra un minuto.",
+        "busy": "Ora lo scrivano è occupato con un altro tavolo. Riprova più tardi.",
+        "noParty": "Questo mondo non è collegato a un gruppo sul server del tavolo.",
+        "expired": "Il tuo accesso è scaduto. Accedi di nuovo (il pulsante con la chiave, sopra), poi avvia lo scrivano.",
+        "notMaster": "Solo il master del gruppo può avviare lo scrivano.",
+        "lilDown": "Il server del tavolo non è raggiungibile, quindi lo scrivano non può partire. Riprova fra un minuto.",
+        "refused": "Lo scrivano ha detto di no.",
+        "ended": "La sessione dello scrivano è finita.",
+        "notWriter": "Avvialo dal client del GM che parla con il tavolo, mentre è collegato."
+      },
+      "JournalName": "Trascrizione, sessione {n} ({date})",
+      "Copied": "Copiato.",
+      "CopyFailed": "Non riesco a copiare: seleziona il testo e copialo a mano."
     }
   }
 }

@@ -20,12 +20,14 @@ import * as cards from './cards.js';
 import * as handouts from './handouts.js';
 import * as dialogs from './dialogs.js';
 import { L } from './i18n.js';
+import { Scribe } from './scribe.js';
 
 class Tabula {
   constructor() {
     this.writer = null;
     this.signedIn = {};
     this.watch = new ActorWatch(this);
+    this.scribe = new Scribe(this);
   }
 
   /** Whether this client is the writer. */
@@ -217,6 +219,7 @@ class Tabula {
       noSystem: !book,
       system: game.system.title || game.system.id,
       switches,
+      scribe: isGM && party?.id ? this.scribe.context(online) : null,
       steps: isGM && (!describeToken(get('token'))?.valid || !party?.id) ? {
         signIn: !describeToken(get('token'))?.valid,
         link: !party?.id,
@@ -249,6 +252,11 @@ class Tabula {
           case 'accept-order': return this.decideOrder(data.id, true);
           case 'refuse-order': return this.decideOrder(data.id, false);
           case 'settings': return openSettings();
+          case 'scribe-start': return this.scribe.start();
+          case 'scribe-stop': return this.scribe.stop();
+          case 'scribe-fix': return this.scribe.fix(data.id);
+          case 'scribe-copy': return this.scribe.copy(data.text);
+          case 'scribe-dismiss': this.scribe.error = null; this.scribe.notice = ''; return rerender();
           default: return undefined;
         }
       } catch (e) {
@@ -258,6 +266,13 @@ class Tabula {
       return undefined;
     };
     el.querySelectorAll('[data-tabula]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); act(b.dataset.tabula, b.dataset); }));
+    if (game.user.isGM) this.scribe.bind(el);
+    // The tab is drawn again on every change (a transcript line, a receipt): keep where it was scrolled.
+    const box = el.querySelector('.tabula-tab');
+    if (box) {
+      if (this.scrollTop) box.scrollTop = this.scrollTop;
+      box.addEventListener('scroll', () => { this.scrollTop = box.scrollTop; });
+    }
   }
 }
 
@@ -295,6 +310,7 @@ Hooks.once('ready', () => {
   app.elect();
   app.watch.install();
   handouts.install(app);
+  app.scribe.resume().catch((e) => console.warn('tabula: the scribe', e));
   Hooks.on('userConnected', () => setTimeout(() => app.elect(), 200));
   Hooks.on('createChatMessage', (m) => { if (app.isWriter() && app.writer?.pid) cards.onMessage(app.writer, m).catch((e) => console.warn('tabula: a chat message', e)); });
   Hooks.on('updateJournalEntry', () => rerender());

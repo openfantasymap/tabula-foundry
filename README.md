@@ -13,6 +13,10 @@ players on AOTM's phone sheets then sit at the same table and share the same log
   in Foundry. Each one shows its facilities, orders, hirelings and stores, floor plans for a
   bastion of one building, and Tier, heat and coin for a crew's lair. The GM gives orders and
   lets time pass; players propose orders for their own facilities.
+- **The scribe.** The GM starts the [scribe](https://github.com/openfantasymap/scribe) from the
+  Table tab: a phone in the middle of the table (the TTT app) scans its QR code, and the table's
+  talk becomes a live transcript that knows who speaks, kept in the party log and, if the GM
+  wants, in a journal entry or chat cards.
 
 It runs on Foundry **12** and **13**, in English and Italian. Version 0.2 was tested live on
 Foundry 12 only; for 13 see "Foundry 13" below.
@@ -140,6 +144,29 @@ the players who may see the entry, sealed for their seats.
 signed-in GM first, then the lowest user id. Players' clients reach that GM through Foundry
 itself.
 
+**The scribe.** The **Scribe** section of the Table tab (the GM's) transcribes the table and works
+out who spoke (Tabula's
+[integrations/ttt.md](https://github.com/openfantasymap/table-protocol/blob/main/integrations/ttt.md)):
+
+1. Pick the languages spoken at the table, whether the transcript is kept in the party log, and
+   where it goes in Foundry: nowhere, a chat card per line (whispered to the GMs and the speaker's
+   players), or a journal entry per session (GMs only). Then **Start the scribe**.
+2. Scan the QR code with the TTT app on a phone in the middle of the table (or copy its link to
+   that phone). It is the microphone.
+3. Players with their AOTM sheet open get "Listen for my voice" there: their phone tells the
+   scribe when they speak (only how loud, never sound or words). Anyone else can be sent their
+   own listen link from the list of seats, which shows whose device is listening.
+4. Lines appear a few seconds after they are said, with the speaker's name; "?" marks a speaker
+   the scribe is not sure of. Click a name to say who really spoke.
+5. **Stop the scribe** ends the session and revokes the scribe's access to the party.
+
+The module makes the scribe an app token for this party only (it may append transcripts and read
+the roster), so the scribe never holds the GM's own sign-in. The session is kept in the GM's
+browser, so a reload picks it up again. The GM client that talks to the table runs it. Foundry
+players' own clients don't listen for their voices yet (they can use the listen links), and
+Foundry's own audio and video streams are not used as sources yet (a possible later step: one
+stream per user would need no attribution at all).
+
 **No GM connected?** Players see "No GM connected". Their rolls on request cards are kept in
 the chat and sent when a GM comes.
 
@@ -188,6 +215,11 @@ Inside Foundry, that permission hides the entry from other players' screens, lik
 GM-secret journal entry. **It is not encryption.** Foundry's server sends every world document
 to every connected client, so another player with the browser's developer tools could read it.
 Use AOTM for a secret that must stay secret from the other players at the same Foundry world.
+
+**The scribe.** The setting *Scribe* is its address (`https://scribe.fantasymaps.org`; empty hides
+the section). The scribe must list the table's server among those it writes to
+(`SCRIBE_LILIENSTERN`). The QR code is drawn by node-qrcode's encoder, bundled in `lib/qrcode/`
+(MIT).
 
 **https.** Sealed handouts and the sign-in window need a secure page: https, or localhost.
 Over plain http, handouts go public only. Use the code, or paste a token, to sign in.

@@ -99,6 +99,14 @@
       "openbastion": {
         "Name": "OpenBastion's page",
         "Hint": "Where \"Open in OpenBastion\" goes: OpenBastion opens the party's table there (with ?party=)."
+      },
+      "scribe": {
+        "Name": "Scribe",
+        "Hint": "The scribe that transcribes the table and knows who speaks (its address). Empty: no Scribe section in the Table tab."
+      },
+      "scribeOut": {
+        "Name": "Scribe: the transcript in Foundry",
+        "Hint": "Where the scribe's lines go in this world: nowhere (the live view in the Table tab only), a chat card per line (for the GMs and the speaker's players), or a journal entry per session (GMs only)."
       }
     },
     "SignIn": {
@@ -356,6 +364,77 @@
       "LastReportTurn": "Last report: after turn {n}",
       "Strong": "strong",
       "Weak": "weak"
+    },
+    "Scribe": {
+      "Title": "Scribe",
+      "On": "transcribing",
+      "Off": "off",
+      "Starting": "Starting the scribe…",
+      "Stopping": "Stopping the scribe…",
+      "Retry": "Try again",
+      "Dismiss": "Dismiss",
+      "Intro": "The scribe writes down what is said at the table and works out who said it. A phone in the middle of the table (the TTT app) is the microphone; players with their AOTM sheet open can turn on “Listen for my voice” so that their lines get their names.",
+      "Langs": "Languages spoken at the table",
+      "LangsHint": "None ticked: the scribe guesses the language.",
+      "Lang": {
+        "it": "Italian",
+        "en": "English",
+        "de": "German",
+        "fr": "French",
+        "es": "Spanish"
+      },
+      "LogIt": "Keep the transcript in the party log (each line for you and the player who said it)",
+      "OutLabel": "In Foundry",
+      "Out": {
+        "off": "Nothing (the live view only)",
+        "chat": "A chat card per line",
+        "journal": "A journal entry per session (GMs only)"
+      },
+      "NotWriter": "The GM client that talks to the table starts the scribe: open this tab there.",
+      "Start": "Start the scribe",
+      "MicText": "Scan this code with the TTT app on the phone in the middle of the table, or send it the link.",
+      "QrAlt": "QR code for the TTT app",
+      "MicOn": "The microphone is streaming.",
+      "MicWaiting": "Waiting for the microphone…",
+      "CopyTtt": "Copy TTT link",
+      "Seats": "Players' devices",
+      "Device": {
+        "listening": "listening",
+        "connected": "connected, no sound yet",
+        "off": "not listening"
+      },
+      "CopyListen": "Copy link",
+      "SeatsHint": "Send a player their link (a page that listens for their voice on their phone), or let them turn it on from their AOTM sheet.",
+      "Transcript": "Live transcript",
+      "Count": "{n} lines",
+      "LogErrors": "The party log refused {n} lines.",
+      "FixHint": "Wrong name? Click it and pick who really spoke. “?”: the scribe is not sure.",
+      "NoLines": "Nothing yet: lines appear a few seconds after they are said.",
+      "WhoWas": "Who said it?",
+      "NowSaid": "Now given to {name}.",
+      "Overlap": "people talking over each other",
+      "Running": "Session {n} · languages: {lang}",
+      "Stop": "Stop the scribe",
+      "GM": "GM",
+      "NotAnnounced": "The scribe runs, but the players' sheets were not told ({why}): send them their links.",
+      "Stopped": "The scribe has stopped.",
+      "StoppedLogged": "The scribe has stopped; the party log keeps the transcript ({n} lines).",
+      "EndedWhileAway": "The scribe session started earlier in this browser has ended.",
+      "EndedByScribe": "The scribe session has ended (its time ran out, or the scribe restarted). Start it again if you need it.",
+      "Err": {
+        "down": "The scribe can't be reached right now. Check the connection and try again in a minute.",
+        "busy": "The scribe is busy with another table right now. Try again later.",
+        "noParty": "This world is not linked to a party on the table's server.",
+        "expired": "Your sign-in has expired. Sign in again (the key button above), then start the scribe.",
+        "notMaster": "Only the party's master can start the scribe.",
+        "lilDown": "The table's server can't be reached, so the scribe can't start. Try again in a minute.",
+        "refused": "The scribe said no.",
+        "ended": "The scribe session has ended.",
+        "notWriter": "Start it from the GM client that talks to the table, while it is connected."
+      },
+      "JournalName": "Transcript, session {n} ({date})",
+      "Copied": "Copied.",
+      "CopyFailed": "Could not copy: select the text and copy it by hand."
     }
   }
 }

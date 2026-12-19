@@ -1,6 +1,6 @@
 {
   "name": "tabula-foundry",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Tabula for Foundry VTT: a Foundry world as a client of Tabula, the shared table protocol",
   "type": "module",
   "license": "GPL-3.0-or-later",

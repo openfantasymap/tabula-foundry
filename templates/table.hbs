@@ -50,6 +50,56 @@
     {{#if isGM}}{{#if online}}<div class="tabula-actions"><button type="button" data-tabula="link-actors"><i class="fa-solid fa-user-plus"></i> {{localize "TABULA.Tab.LinkActors"}}</button></div>{{/if}}{{/if}}
   </section>
 
+  {{#if scribe.enabled}}
+  <section class="tabula-section tabula-scribe">
+    <h3><i class="fa-solid fa-microphone-lines"></i> {{localize "TABULA.Scribe.Title"}}
+      <span class="tabula-scribe-chip {{#if scribe.running}}on{{/if}}">{{#if scribe.running}}{{localize "TABULA.Scribe.On"}}{{else}}{{localize "TABULA.Scribe.Off"}}{{/if}}</span></h3>
+    {{#if scribe.busy}}<p class="tabula-hint" role="status"><i class="fa-solid fa-spinner fa-spin"></i> {{scribe.busy}}</p>{{/if}}
+    {{#if scribe.error}}<div class="tabula-scribe-problem" role="alert"><p>{{scribe.error.text}}</p>{{#if scribe.error.detail}}<p class="tabula-hint">{{scribe.error.detail}}</p>{{/if}}
+      <div class="tabula-actions">{{#unless scribe.running}}<button type="button" data-tabula="scribe-start"><i class="fa-solid fa-rotate"></i> {{localize "TABULA.Scribe.Retry"}}</button>{{/unless}}<button type="button" data-tabula="scribe-dismiss">{{localize "TABULA.Scribe.Dismiss"}}</button></div></div>{{/if}}
+    {{#if scribe.notice}}<p class="tabula-hint" role="status">{{scribe.notice}} <a data-tabula="scribe-dismiss">{{localize "TABULA.Scribe.Dismiss"}}</a></p>{{/if}}
+
+    {{#unless scribe.running}}
+      <p class="tabula-hint">{{localize "TABULA.Scribe.Intro"}}</p>
+      <fieldset class="tabula-scribe-langs"><legend>{{localize "TABULA.Scribe.Langs"}}</legend>
+        {{#each scribe.langs}}<label><input type="checkbox" data-scribe-lang="{{id}}" {{#if on}}checked{{/if}}> {{label}}</label>{{/each}}
+        <p class="tabula-hint">{{localize "TABULA.Scribe.LangsHint"}}</p>
+      </fieldset>
+      <label class="tabula-scribe-check"><input type="checkbox" data-scribe-log {{#if scribe.log}}checked{{/if}}> {{localize "TABULA.Scribe.LogIt"}}</label>
+      <label class="tabula-scribe-out">{{localize "TABULA.Scribe.OutLabel"}}
+        <select data-scribe-out>{{#each scribe.out}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      {{#if scribe.notWriter}}<p class="tabula-hint">{{localize "TABULA.Scribe.NotWriter"}}</p>{{/if}}
+      <div class="tabula-actions"><button type="button" data-tabula="scribe-start" {{#unless scribe.canStart}}disabled{{/unless}}><i class="fa-solid fa-microphone"></i> {{localize "TABULA.Scribe.Start"}}</button></div>
+    {{else}}
+      <p class="tabula-hint">{{localize "TABULA.Scribe.MicText"}}</p>
+      <div class="tabula-scribe-qr">{{{scribe.qr}}}</div>
+      <p class="tabula-hint" role="status"><i class="fa-solid {{#if scribe.micOn}}fa-wave-square{{else}}fa-hourglass-half{{/if}}"></i> {{#if scribe.micOn}}{{localize "TABULA.Scribe.MicOn"}}{{else}}{{localize "TABULA.Scribe.MicWaiting"}}{{/if}}</p>
+      <div class="tabula-actions"><button type="button" data-tabula="scribe-copy" data-text="{{scribe.deepLink}}"><i class="fa-solid fa-copy"></i> {{localize "TABULA.Scribe.CopyTtt"}}</button></div>
+
+      <h4>{{localize "TABULA.Scribe.Seats"}}</h4>
+      <ul class="tabula-list tabula-scribe-seats">
+        {{#each scribe.links}}
+        <li><span class="tabula-scribe-dot {{state}}"></span> <span><strong>{{label}}</strong> <span class="tabula-sub">{{stateLabel}}</span></span>
+          <button type="button" class="tabula-scribe-copy" data-tabula="scribe-copy" data-text="{{url}}" title="{{localize 'TABULA.Scribe.CopyListen'}}"><i class="fa-solid fa-link"></i> {{localize "TABULA.Scribe.CopyListen"}}</button></li>
+        {{/each}}
+      </ul>
+      <p class="tabula-hint">{{localize "TABULA.Scribe.SeatsHint"}}</p>
+
+      <h4>{{localize "TABULA.Scribe.Transcript"}} <span class="tabula-sub">{{localize "TABULA.Scribe.Count" n=scribe.count}}</span></h4>
+      {{#if scribe.logErrors}}<p class="tabula-hint tabula-warn">{{localize "TABULA.Scribe.LogErrors" n=scribe.logErrors}}</p>{{/if}}
+      {{#if scribe.lines.length}}<p class="tabula-hint">{{localize "TABULA.Scribe.FixHint"}}</p>{{else}}<p class="tabula-hint">{{localize "TABULA.Scribe.NoLines"}}</p>{{/if}}
+      <ol class="tabula-scribe-lines" aria-live="polite">
+        {{#each scribe.lines}}
+        <li class="{{#if unsure}}unsure{{/if}}"><button type="button" class="tabula-scribe-who who-{{colour}}" data-tabula="scribe-fix" data-id="{{id}}" title="{{localize 'TABULA.Scribe.WhoWas'}}">{{label}}{{#if unsure}}<span class="tabula-scribe-unsure">?</span>{{/if}}</button>
+          <span>{{text}}{{#if overlap}} <span class="tabula-sub">· {{localize "TABULA.Scribe.Overlap"}}</span>{{/if}}</span></li>
+        {{/each}}
+      </ol>
+      <p class="tabula-sub">{{localize "TABULA.Scribe.Running" n=scribe.number lang=scribe.langText}}</p>
+      <div class="tabula-actions"><button type="button" data-tabula="scribe-stop" {{#if scribe.busy}}disabled{{/if}}><i class="fa-solid fa-stop"></i> {{localize "TABULA.Scribe.Stop"}}</button></div>
+    {{/unless}}
+  </section>
+  {{/if}}
+
   <section class="tabula-section">
     <h3><i class="fa-solid fa-calendar-day"></i> {{localize "TABULA.Tab.Calendar"}}</h3>
     <p class="tabula-when">{{#if calendar}}{{calendar.text}}{{else}}—{{/if}}</p>

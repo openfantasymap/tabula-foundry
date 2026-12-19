@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0
+
+**The scribe.** The Table tab has a **Scribe** section for the GM. The
+[scribe](https://github.com/openfantasymap/scribe) transcribes the table and works out who spoke
+(Tabula's integrations/ttt.md):
+
+- **Start and stop.** The GM picks the table's languages, whether the transcript is kept in the
+  party log, and where it goes in Foundry. The module makes the scribe an app token for this
+  party only, opens the session and announces it in the log (`session.start`, no secrets in it).
+  Stop ends the session and revokes the token.
+- **The microphone.** A QR code for the TTT app on the phone in the middle of the table, and its
+  link to copy.
+- **The seats.** Each seat's listen link to copy, and whether its device is listening.
+- **The live transcript.** Lines a few seconds after they are said, each speaker in their colour,
+  "?" where the scribe is not sure. Click a name to say who really spoke: the scribe relabels
+  the line (and the rest of an unknown voice's lines) and logs the correction.
+- **In Foundry.** A journal entry per session for the GMs (the default), or a chat card per line
+  for the GMs and the speaker's players, or nothing (the setting *Scribe: the transcript in
+  Foundry*).
+- **Errors in words.** The scribe down or busy, no party, an expired sign-in, a session that ended
+  on the scribe.
+
+The session is kept in the GM's browser, so a reload picks it up. New settings: *Scribe* (its
+address; empty hides the section) and *Scribe: the transcript in Foundry*. The QR code is drawn
+with node-qrcode's encoder (MIT), bundled in `lib/qrcode/`.
+
+Not yet: Foundry players' clients listening for their own voices (they can use their listen
+links), and Foundry's own audio and video streams as the scribe's sources.
+
 ## 0.2.0
 
 **Bastions (OpenBastion holdings).** The Table tab has a **Bastions** section, and each bastion

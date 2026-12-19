@@ -9,6 +9,8 @@ export const DEFAULTS = {
   // AOTM's application at the identity provider: Lilienstern accepts its tokens.
   clientId: '336784454796257311',
   openbastion: 'https://www.fantasymaps.org/openbastion/',
+  // The scribe: live transcripts that know who speaks (integrations/ttt.md). Empty: no Scribe section.
+  scribe: 'https://scribe.fantasymaps.org',
 };
 
 /** The switches: one per direction (the GM turns each off in the module settings). */
@@ -28,6 +30,10 @@ export function registerSettings(onChange) {
   world('clientId', String, DEFAULTS.clientId, true);
   // OpenBastion's page, for "Open in OpenBastion" (its ?party= link opens the table there).
   world('openbastion', String, DEFAULTS.openbastion, true);
+  // The scribe's address, and where its transcript goes in Foundry: nowhere, chat cards (for the
+  // GMs and the speaker's players), or a journal entry per session (the GMs').
+  world('scribe', String, DEFAULTS.scribe, true);
+  world('scribeOut', String, 'journal', true, { choices: { off: 'TABULA.Scribe.Out.off', chat: 'TABULA.Scribe.Out.chat', journal: 'TABULA.Scribe.Out.journal' } });
   // The linked party: { id, name, model, ruleset }; the actors: { [actorId]: { seat, character, holder } }.
   world('party', Object, {});
   world('links', Object, {});
@@ -45,6 +51,9 @@ export function registerSettings(onChange) {
   client('keys', Object, {});
   client('outbox', Array, []);
   client('known', Array, []);
+  // The scribe's running session (its control token: this browser only), and the GM's choices.
+  client('scribeSession', Object, {});
+  client('scribePrefs', Object, { langs: ['it', 'en'], log: true });
 }
 
 export const get = (key) => game.settings.get(MODULE, key);

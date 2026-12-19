@@ -68,7 +68,7 @@ jobs:
         run: |
           # What Foundry loads: the module's files, not its tests, tools or docs' sources.
           zip -r module.zip module.json LICENSE README.md CHANGELOG.md oidc-callback.html \
-            scripts templates languages styles vendor
+            scripts templates languages styles vendor lib
           ls -lh module.zip
 
       - name: Create or update GitHub release
